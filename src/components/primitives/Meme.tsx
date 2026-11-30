@@ -10,7 +10,7 @@ export const MEMES = {
   watch: { src: '/memes/watch.webp', w: 323, h: 340, caption: 'Still haven’t sent that email?' },
   loading: { src: '/memes/loading.webp', w: 340, h: 339, caption: 'Loading a personality…' },
   huh: { src: '/memes/huh.webp', w: 340, h: 303, caption: 'You still use light mode?' },
-  begging: { src: '/memes/begging.webp', w: 304, h: 340, caption: 'Please hire me.' },
+  begging: { src: '/memes/begging.webp', w: 304, h: 340, caption: 'Please ⭐ my GitHub repos.' },
   typing: { src: '/memes/typing.webp', w: 340, h: 256, caption: 'git push --force on a Friday.' },
 } as const;
 
