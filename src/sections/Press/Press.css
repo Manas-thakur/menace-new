@@ -1,5 +1,5 @@
 /* PRESS — "The Build Log". Studied from the reference's crimson news drawer:
- * paisley board, torn gold strip, taped clippings, a die-cut coffee illustration. */
+ * paisley board, torn gold strip, taped clippings, a die-cut coffee cat. */
 
 .press {
   background: radial-gradient(
@@ -27,7 +27,7 @@
   --tx-size: clamp(340px, 30vw, 780px);
 }
 
-/* Torn gold strip hanging from the top edge; sits above the pour so the coffee
+/* Torn gold strip hanging from the top edge; sits above the cat so the coffee
  * appears to come from behind the paper. */
 .press__torn {
   z-index: 4;
@@ -127,11 +127,11 @@
   z-index: 3;
 }
 .press__art-figure {
-  --brew-fade: 24%;
   position: relative;
   container-type: size;
   width: min(80%, 25rem);
-  aspect-ratio: 4 / 5;
+  /* just the cat (the board's lower half): no room kept for a pour any more */
+  aspect-ratio: 6 / 5;
   margin-inline: auto;
   pointer-events: none;
 }
@@ -424,7 +424,6 @@
     margin-block: calc(-1 * var(--press-pad-top)) calc(-1 * var(--press-pad-bottom));
   }
   .press__art-figure {
-    --brew-fade: calc(var(--nav-h) + 2.5vw);
     position: absolute;
     inset: 0;
     width: auto;

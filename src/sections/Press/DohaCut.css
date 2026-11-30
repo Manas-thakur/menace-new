@@ -1,6 +1,6 @@
-/* Deep cut · "Slowly" — Kabir's doha, pressed into the coffee mug.
+/* Deep cut · "Slowly" — Kabir's doha, pressed into the coffee cat.
  *
- * Everything is placed in units of the 600 × 1000 mug board. The art uses
+ * Everything is placed in units of the 600 × 1000 board. The art uses
  * `xMidYMax slice`, so one board unit is --s = max(W/600, H/1000) px of the
  * figure (a size container), centred horizontally and anchored to the bottom. */
 
@@ -10,7 +10,7 @@
   inset: 0;
   isolation: isolate;
 }
-.doha > .mug {
+.doha > .cat {
   z-index: 2;
 }
 

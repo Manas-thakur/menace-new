@@ -57,7 +57,7 @@ const pressed: DeepCut[] = [
     id: 'slowly',
     no: 3,
     title: 'Slowly',
-    where: 'The Build Log · the coffee mug',
+    where: 'The Build Log · the coffee cat',
     hint: 'Wait for the coffee.',
     lines: [
       { text: 'धीरे धीरे रे मना, धीरे सब कुछ होय।', lang: 'hi' },

@@ -182,7 +182,7 @@ export function Press({ index }: SectionProps) {
         </header>
 
         <div className="press__art">
-          {/* The mug's drawing is aria-hidden inside; the mug itself is a control (deep cut "Slowly"). */}
+          {/* The cat's picture is aria-hidden inside; the cat itself is a control (deep cut "Slowly"). */}
           <div className="press__art-figure">
             <DohaCut />
           </div>
