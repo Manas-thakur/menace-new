@@ -128,7 +128,7 @@ export function Projects({ index }: SectionProps) {
       const draws = root.querySelectorAll<SVGGeometryElement>('.radio .draw');
       const fades = root.querySelectorAll('.radio__scale, .radio__slat, .radio__knob, .radio__eq, .radio__live-text, .radio__readout, .radio__tiny, .radio__brand');
       const split = SplitText.create(titleRef.current, { type: 'chars' });
-      const lower = root.querySelectorAll('.projects__sub, .projects__controls, .radio__note');
+      const lower = root.querySelectorAll('.projects__sub, .radio__note');
       const cardWrap = root.querySelector('.station-wrap');
 
       gsap.set(draws, { strokeDasharray: 1, strokeDashoffset: 1 });
@@ -183,6 +183,13 @@ export function Projects({ index }: SectionProps) {
     );
   });
 
+  /** The station that just came on opens downwards (its row in the list, or the hidden station's card). */
+  const reveal = (duration: number) => {
+    const els = [artRef.current, bodyRef.current].filter(Boolean);
+    if (!els.length) return;
+    gsap.fromTo(els, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration, ease: 'expoOut', stagger: 0.06, clearProps: 'clipPath' });
+  };
+
   /** Glide needle + knob to station `n`; static flickers while the card swaps.
    * Tuned to the hidden station, the static clears into silence instead. */
   const settle = contextSafe((n: number) => {
@@ -222,33 +229,16 @@ export function Projects({ index }: SectionProps) {
       tl.to(staticRef.current, { opacity: 1, duration: 0.08, ease: 'none' }, 0)
         .add(() => show(n), 0.12)
         .add(revealQuiet, 0.2)
-        .fromTo(
-          [artRef.current, bodyRef.current].filter(Boolean),
-          { clipPath: 'inset(0% 0% 100% 0%)' },
-          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'expoOut', stagger: 0.06, clearProps: 'clipPath' },
-          0.24
-        )
+        .add(() => reveal(0.6), 0.24)
         .to(staticRef.current, { opacity: 0, duration: 0.7, ease: 'power1.out' }, 0.24);
     } else if (swap) {
       tl.to(staticRef.current, { opacity: 1, duration: 0.08, ease: 'none' }, 0)
         .add(() => show(n), 0.12)
-        .fromTo(
-          [artRef.current, bodyRef.current].filter(Boolean),
-          { clipPath: 'inset(0% 0% 100% 0%)' },
-          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'expoOut', stagger: 0.06, clearProps: 'clipPath' },
-          0.26
-        )
+        .add(() => reveal(0.55), 0.26)
         .to(staticRef.current, { opacity: 0, duration: 0.3, ease: 'power2.out' }, 0.26);
     }
     tuneTl.current = tl;
   });
-
-  /** Prev/next cycle the public stations only; from the hidden one they step back into the cycle. */
-  const step = (dir: 1 | -1) => {
-    const i = currentRef.current;
-    if (i === SECRET) return settle(dir > 0 ? 0 : LAST);
-    settle((i + dir + stations.length) % stations.length);
-  };
 
   /** Slider keys. Past the last station lies the end of the band. */
   const onKnobKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -272,7 +262,6 @@ export function Projects({ index }: SectionProps) {
   };
 
   const onAir = current === SECRET;
-  const station = onAir ? null : stations[current];
 
   return (
     <Drawer id="projects" index={index} label="Projects" className="projects">
@@ -318,36 +307,82 @@ export function Projects({ index }: SectionProps) {
             />
           </div>
 
+          {/* every project at once, a list beside the radio: tune to one (with the knob, or by picking its row) and
+              its row opens to say more. The hidden station still has its own card. */}
           <div className="station-wrap">
-            <StationCard
-              station={station}
-              secret={onAir ? { cut: quietCut, freq: SECRET_FREQ } : null}
-              tuning={tuning}
-              artRef={artRef}
-              bodyRef={bodyRef}
-              staticRef={staticRef}
-            />
-            <div className="projects__controls">
-              <button type="button" className="projects__step" aria-label="Previous station" aria-controls="projects-station" onClick={() => step(-1)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M15 5 8 12l7 7" />
-                </svg>
-              </button>
-              <p className={`projects__count ${onAir ? 'is-off-air' : ''}`} aria-hidden="true">
-                {onAir ? (
-                  <span>Off air</span>
-                ) : (
-                  <>
-                    <span>{pad(current + 1)}</span> / {pad(stations.length)}
-                  </>
-                )}
-              </p>
-              <button type="button" className="projects__step" aria-label="Next station" aria-controls="projects-station" onClick={() => step(1)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m9 5 7 7-7 7" />
-                </svg>
-              </button>
-            </div>
+            {onAir ? (
+              <StationCard
+                station={null}
+                secret={{ cut: quietCut, freq: SECRET_FREQ }}
+                tuning={tuning}
+                artRef={artRef}
+                bodyRef={bodyRef}
+                staticRef={staticRef}
+              />
+            ) : (
+              <div className={`projlist ${tuning ? 'is-tuning' : ''}`} id="projects-station">
+                <ol className="projlist__list">
+                  {stations.map((s, i) => {
+                    const on = i === current;
+                    return (
+                      <li key={s.id} className={`projlist__row ${on ? 'is-on' : ''}`}>
+                        <button
+                          type="button"
+                          className="projlist__head"
+                          aria-expanded={on}
+                          aria-controls={`track-${s.id}`}
+                          onClick={() => (on ? undefined : settle(i))}
+                        >
+                          <span className="projlist__no" aria-hidden="true">
+                            {pad(i + 1)}
+                          </span>
+                          <span className="projlist__name">{s.name}</span>
+                          <span className="projlist__freq" aria-hidden="true">
+                            {s.freq.toFixed(1)}
+                          </span>
+                        </button>
+                        {on && (
+                          <div id={`track-${s.id}`} className="projlist__body" ref={bodyRef}>
+                            <p className="projlist__kicker">{s.kicker}</p>
+                            <ul className="projlist__points">
+                              {s.points.map((p) => (
+                                <li key={p}>{p}</li>
+                              ))}
+                            </ul>
+                            <div className="projlist__foot">
+                              <ul className="projlist__stack" aria-label="Built with">
+                                {s.stack.map((t) => (
+                                  <li key={t}>{t}</li>
+                                ))}
+                              </ul>
+                              {s.links.length > 0 && (
+                                <p className="projlist__links">
+                                  {s.links.map((l) => (
+                                    <a
+                                      key={l.href}
+                                      href={l.href}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      aria-label={`${s.name} on ${l.label} (opens in a new tab)`}
+                                    >
+                                      {l.label} <span aria-hidden="true">↗</span>
+                                    </a>
+                                  ))}
+                                </p>
+                              )}
+                            </div>
+                            {s.credit && <p className="projlist__credit">{s.credit}</p>}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+                <div className="projlist__static station__static loop" ref={staticRef} aria-hidden="true">
+                  <div className="station__noise loop" />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
