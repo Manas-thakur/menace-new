@@ -8,7 +8,6 @@ import { PondHome } from './sections/PondHome/PondHome';
 import { SceneBackdrop } from './components/scene/SceneBackdrop';
 import { INTRO_DONE } from './lib/intro';
 import { Navbar } from './sections/Navbar/Navbar';
-import { DeepToast } from './components/deep/DeepToast';
 import { LinerNotes } from './components/deep/LinerNotes';
 import { ResumeViewer } from './components/resume/ResumeViewer';
 
@@ -164,7 +163,6 @@ function FullPage() {
         </main>
       </div>
       <div className="grain" aria-hidden="true" />
-      <DeepToast />
       <LinerNotes />
       <ResumeViewer />
     </>
@@ -191,7 +189,6 @@ function Preview({ id }: { id: string }) {
       )}
       {!isHero && sections && !Section && <Unavailable id={id} label={id} />}
       <div className="grain" aria-hidden="true" />
-      <DeepToast />
       <LinerNotes />
     </div>
   );
@@ -215,7 +212,6 @@ export default function App() {
           <Saved index={0} />
         </Suspense>
         <div className="grain" aria-hidden="true" />
-        <DeepToast />
         <LinerNotes />
       </div>
     );

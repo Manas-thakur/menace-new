@@ -298,10 +298,16 @@
   position: absolute;
   right: calc(var(--cover) * 0.065);
   bottom: calc(var(--cover) * 0.065);
+  /* as wide as the sleeve's text, so the proverb opens as a whole slip of paper over it, never mixed into it */
+  left: calc(var(--cover) * 0.065);
   display: grid;
   justify-items: end;
   gap: 0.3rem;
-  max-width: 60%;
+  pointer-events: none;
+}
+.sleeve__stamp,
+.sleeve__proverb {
+  pointer-events: auto;
 }
 .sleeve__stamp {
   padding: 0.35rem 0.7rem 0.3rem;
@@ -337,10 +343,18 @@
   transition: opacity 220ms var(--ease-out);
 }
 .sleeve__step[data-open] .sleeve__proverb > div {
+  padding: 0.65rem 0.8rem;
+  border: 1.5px solid color-mix(in oklch, var(--color-crimson-deep) 45%, transparent);
+  box-shadow: 0 8px 18px -8px oklch(0% 0 0 / 0.35);
   opacity: 1;
+}
+.sleeve__proverb {
+  justify-self: stretch;
 }
 .sleeve__proverb [lang='ko'] {
   font-family: var(--font-hangul);
+  font-weight: 700;
+  word-break: keep-all;
 }
 .sleeve__stamp:focus-visible {
   outline: 3px solid var(--color-crimson);

@@ -87,7 +87,7 @@ export function Contact({ index }: SectionProps) {
   // notes dialog and the deep-cut toast can be used on top without ending it.
   useEffect(() => {
     if (!track) return;
-    const overlay = (t: EventTarget | null) => t instanceof Element && Boolean(t.closest('dialog[open], .deep-toast-region'));
+    const overlay = (t: EventTarget | null) => t instanceof Element && Boolean(t.closest('dialog[open]'));
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
       e.preventDefault();
