@@ -1,18 +1,87 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap';
 import { prefersReducedMotion } from '../../lib/motion';
 import { lockScroll, naturalTop, scrollToSection } from '../../lib/scroll';
 import { profile } from '../../data/profile';
+import { openResume } from '../../lib/resume';
 import './Navbar.css';
 
-const LINKS = [
-  { id: 'about', label: 'About' },
-  { id: 'press', label: 'Press' },
-  { id: 'work', label: 'Work' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'stack', label: 'Stack' },
-  { id: 'photos', label: 'Photos' },
-  { id: 'contact', label: 'Contact' },
+/** the sections, each with the tile it wears in the dock on the cover: a colour and a little line icon */
+const LINKS: { id: string; label: string; tone: string; icon: ReactNode }[] = [
+  {
+    id: 'about',
+    label: 'About',
+    tone: 'saffron',
+    icon: (
+      <>
+        <circle cx="12" cy="8.5" r="3.5" />
+        <path d="M5 19.5c1.5-3.5 4-5 7-5s5.5 1.5 7 5" />
+      </>
+    ),
+  },
+  {
+    id: 'press',
+    label: 'Press',
+    tone: 'paper',
+    icon: (
+      <>
+        <path d="M4 6h12v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
+        <path d="M16 9h3v9a2 2 0 0 1-2 2h-3M7 9.5h6M7 12.5h6M7 15.5h4" />
+      </>
+    ),
+  },
+  {
+    id: 'work',
+    label: 'Work',
+    tone: 'crimson',
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="2.5" />
+        <path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5" />
+      </>
+    ),
+  },
+  {
+    id: 'projects',
+    label: 'Projects',
+    tone: 'sky',
+    icon: (
+      <>
+        <rect x="3.5" y="8.5" width="17" height="11" rx="2" />
+        <path d="m7 8.5 9-4.5M6.5 12.5h4M6.5 15.5h4" />
+        <circle cx="15.5" cy="14" r="2.5" />
+      </>
+    ),
+  },
+  {
+    id: 'stack',
+    label: 'Stack',
+    tone: 'lotus',
+    icon: <path d="m12 4 8 4-8 4-8-4 8-4ZM4 12l8 4 8-4M4 16l8 4 8-4" />,
+  },
+  {
+    id: 'photos',
+    label: 'Photos',
+    tone: 'mint',
+    icon: (
+      <>
+        <path d="M4 8.5a2 2 0 0 1 2-2h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
+        <circle cx="12" cy="12.5" r="3.5" />
+      </>
+    ),
+  },
+  {
+    id: 'contact',
+    label: 'Contact',
+    tone: 'gold',
+    icon: (
+      <>
+        <rect x="3.5" y="6" width="17" height="12" rx="2" />
+        <path d="m4 7 8 6 8-6" />
+      </>
+    ),
+  },
 ];
 
 export function VinylMark({ className = '' }: { className?: string }) {
@@ -34,6 +103,61 @@ export function Navbar() {
   const sheetRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const turnRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+
+  // On the cover the bar is the desktop's dock (tiles); pinned at the top it is the navbar (words). Between the two it
+  // morphs with the scroll itself: over the last MORPH px before it pins, --morph runs 0 (dock) to 1 (navbar), and the
+  // tiles, words, padding and the active tab all follow it, so the change is as smooth as the scroll and reverses
+  // exactly. Each link's width runs from its tile's to its word's (both measured); the tile shrinks and fades out in the
+  // first half, the word fades in over the second, always scaled to fit, so nothing overlaps or is cut mid-letter.
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const MORPH = 160;
+    const still = prefersReducedMotion();
+    let last = -1;
+    // each link's two widths, in px: as a tile (the tile and a little room) and as a word (the word and its padding)
+    const measureWords = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      bar.querySelectorAll<HTMLElement>('.navbar__link, .navbar__cta').forEach((a) => {
+        const label = a.querySelector<HTMLElement>('.navbar__label');
+        if (!label) return;
+        const em = parseFloat(getComputedStyle(a).fontSize) || 14;
+        const border = a.classList.contains('navbar__cta') ? 4 : 0;
+        a.style.setProperty('--twn', String(rem * 3.5));
+        a.style.setProperty('--lwn', String(label.scrollWidth + em * (a.classList.contains('navbar__cta') ? 2.1 : 1.7) + border));
+      });
+      // the name, which folds away in the dock
+      const name = bar.querySelector<HTMLElement>('.navbar__name');
+      if (name) name.style.setProperty('--nw', `${name.scrollWidth}px`);
+    };
+    const update = () => {
+      const pinAt = parseFloat(getComputedStyle(bar).top) || 0;
+      const above = bar.getBoundingClientRect().top - pinAt; // how far it still has to go to pin
+      let m = Math.min(1, Math.max(0, 1 - above / MORPH));
+      if (still) m = m < 1 ? 0 : 1;
+      m = Math.round(m * 1000) / 1000;
+      if (m === last) return;
+      last = m;
+      bar.style.setProperty('--morph', String(m));
+      // the dock's own touches (magnify, names above the tiles) only while it's fully a dock
+      if (m === 0) bar.dataset.docked = '';
+      else delete bar.dataset.docked;
+    };
+    const refresh = () => {
+      measureWords();
+      last = -1;
+      update();
+    };
+    refresh();
+    document.fonts?.ready.then(refresh);
+    const st = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: update, onRefresh: refresh });
+    window.addEventListener('resize', refresh);
+    return () => {
+      st.kill();
+      window.removeEventListener('resize', refresh);
+    };
+  }, []);
 
   // Track the drawer currently filling the viewport, from natural (unpinned) positions.
   useEffect(() => {
@@ -151,16 +275,18 @@ export function Navbar() {
   };
 
   return (
-    <header className="navbar">
+    <header ref={barRef} className="navbar">
       <a className="navbar__brand" href="#top" onClick={go('top')} inert={open}>
         {/* the monogram, on a little record label */}
         <span className="navbar__badge" aria-hidden="true">
           MT
         </span>
-        <span className="navbar__name">
-          {profile.first} {profile.last}
+        {/* he goes by Menace (@Menace_thakur); his full name stays for screen readers */}
+        <span className="navbar__name">Menace</span>
+        <span className="visually-hidden">
+          {' '}
+          ({profile.first} {profile.last}) — back to top
         </span>
-        <span className="visually-hidden"> — back to top</span>
       </a>
 
       <nav className="navbar__nav" aria-label="Sections" inert={open}>
@@ -169,19 +295,45 @@ export function Navbar() {
             <li key={l.id}>
               <a
                 href={`#${l.id}`}
-                className={`navbar__link ${active === l.id ? 'is-active' : ''}`}
+                className={`navbar__link navbar__link--${l.tone} ${active === l.id ? 'is-active' : ''}`}
                 aria-current={active === l.id ? 'true' : undefined}
                 onClick={go(l.id)}
               >
-                {l.label}
+                {/* the dock's tile, and the name it shows above it there; the word itself in the navbar */}
+                <span className="navbar__slot" aria-hidden="true">
+                  <span className="navbar__tile">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                      {l.icon}
+                    </svg>
+                  </span>
+                </span>
+                <span className="navbar__tip" aria-hidden="true">
+                  {l.label}
+                </span>
+                <span className="navbar__label">{l.label}</span>
               </a>
             </li>
           ))}
         </ul>
       </nav>
 
-      <a className="navbar__cta" href={profile.links.resume} target="_blank" rel="noreferrer" inert={open}>
-        Résumé <span aria-hidden="true">↗</span>
+      {/* in the dock: a divider, then the résumé as a document, the way a dock keeps its trash apart */}
+      <span className="navbar__divider" aria-hidden="true" />
+      <a className="navbar__cta" href={profile.links.resume} target="_blank" rel="noreferrer" inert={open} onClick={(e) => openResume(e)}>
+        <span className="navbar__slot" aria-hidden="true">
+          <span className="navbar__tile navbar__tile--cv">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M7 3h7l4 4v14H7Z" />
+              <path d="M14 3v4h4M9.5 11.5h6M9.5 14.5h6M9.5 17.5h4" />
+            </svg>
+          </span>
+        </span>
+        <span className="navbar__tip" aria-hidden="true">
+          Résumé ↗
+        </span>
+        <span className="navbar__label">
+          Résumé <span aria-hidden="true">↗</span>
+        </span>
       </a>
 
       <button
@@ -214,7 +366,19 @@ export function Navbar() {
           <a href={`mailto:${profile.email}`} tabIndex={open ? 0 : -1}>
             {profile.email}
           </a>
-          <a href={profile.links.resume} target="_blank" rel="noreferrer" tabIndex={open ? 0 : -1}>
+          <a
+            href={profile.links.resume}
+            target="_blank"
+            rel="noreferrer"
+            tabIndex={open ? 0 : -1}
+            onClick={(e) => {
+              // close the menu first, then the preview opens over the page
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+              lockScroll(false, 'menu');
+              setOpen(false);
+              openResume(e);
+            }}
+          >
             Résumé ↗
           </a>
         </div>

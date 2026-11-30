@@ -39,3 +39,113 @@
   color: var(--color-khaki);
   font: 600 var(--text-md) / 1 var(--font-mono);
 }
+
+/* ── between sections: a ripple across the water ──
+ * At the top edge of every section after the cover, where the one before ends; it takes no room, so nothing moves.
+ * The lotus blooms on its pad, a ring opens round it, then the waves roll out from the ring, dying away toward the
+ * ends, an echo under them; afterwards the lotus bobs a little. Drawn in Drawer.tsx. */
+.drawer__seam {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  pointer-events: none;
+}
+.seam__ripple {
+  z-index: 1;
+}
+/* ripple: the lotus blooms on its pad, a ring opens round it on the water, then the waves roll out from the ring,
+ * dying away toward the ends, an echo under them; afterwards the lotus bobs a little */
+.seam__ripple {
+  position: absolute;
+  top: -0.2rem;
+  left: 50%;
+  width: min(76%, 50rem);
+  height: auto;
+  aspect-ratio: 700 / 44;
+  translate: -50% 0;
+  overflow: visible;
+}
+.seam__wave {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.7s var(--ease-out) 0.45s;
+}
+.seam__wave--echo {
+  stroke-width: 1.1;
+  opacity: 0.55;
+  transition-delay: 0.75s;
+}
+.seam__ring {
+  fill: none;
+  stroke: color-mix(in oklch, var(--color-cream) 42%, transparent);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  opacity: 0;
+  scale: 0.25;
+  transition:
+    opacity 0.9s var(--ease-out) 0.2s,
+    scale 1.2s var(--ease-out) 0.2s;
+}
+.seam__ring--in {
+  stroke: color-mix(in oklch, var(--color-cream) 28%, transparent);
+}
+.seam__bloom {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.6s var(--ease-out),
+    scale 0.8s var(--ease-out);
+}
+.drawer[data-offscreen='false'] .seam__wave {
+  stroke-dashoffset: 0;
+}
+.drawer[data-offscreen='false'] .seam__ring,
+.drawer[data-offscreen='false'] .seam__bloom {
+  opacity: 1;
+  scale: 1;
+}
+.seam__float {
+  animation: seam-float 4.5s var(--ease-in-out) infinite alternate;
+}
+@keyframes seam-float {
+  to {
+    translate: 0 -1.2px;
+  }
+}
+.seam__lilypad {
+  fill: oklch(58% 0.12 140);
+  stroke: oklch(32% 0.07 145);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.seam__petal {
+  fill: var(--color-lotus);
+  stroke: var(--color-lotus-deep);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+.seam__petal--top {
+  fill: color-mix(in oklch, var(--color-lotus) 70%, var(--color-paper));
+}
+.seam__heart {
+  fill: var(--color-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seam__float {
+    animation: none;
+  }
+  .seam__wave,
+  .seam__ring,
+  .seam__bloom {
+    transition: none;
+  }
+}

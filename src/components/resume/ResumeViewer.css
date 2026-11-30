@@ -1,0 +1,140 @@
+/* The résumé preview (ResumeViewer.tsx): a desktop window over a dimmed page. */
+.resume {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-nav) + 20);
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 3vw, 2.5rem);
+}
+.resume__backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--color-night) 72%, transparent);
+  animation: resume-fade 220ms var(--ease-out) both;
+}
+.resume__window {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(100%, 60rem);
+  height: min(100%, 58rem);
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--color-cream) 16%, transparent);
+  border-radius: 14px;
+  background: oklch(16% 0.01 60);
+  box-shadow: 0 40px 80px -20px oklch(0% 0 0 / 0.7);
+  animation: resume-open 320ms var(--ease-out) both;
+}
+.resume__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.6rem 0.4rem 0.9rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--color-cream) 10%, transparent);
+  background: color-mix(in oklch, var(--color-cream) 6%, var(--color-night));
+  color: var(--color-cream);
+}
+.resume__lights {
+  display: flex;
+  gap: 0.45rem;
+}
+.resume__lights i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--color-signal);
+}
+.resume__lights i:nth-child(2) {
+  background: var(--color-saffron);
+}
+.resume__lights i:nth-child(3) {
+  background: oklch(74% 0.17 145);
+}
+.resume__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: color-mix(in oklch, var(--color-cream) 85%, transparent);
+  font: 600 0.9rem / 1.2 var(--font-condensed);
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.resume__action {
+  flex-shrink: 0;
+  padding: 0.4em 0.9em;
+  border: 1.5px solid var(--color-saffron);
+  border-radius: var(--radius-pill);
+  color: var(--color-saffron);
+  font: 700 0.78rem / 1 var(--font-condensed);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+.resume__action:hover,
+.resume__action:focus-visible {
+  background: var(--color-saffron);
+  color: var(--color-ink);
+}
+.resume__close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  color: var(--color-cream);
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+.resume__close:hover,
+.resume__close:focus-visible {
+  background: color-mix(in oklch, var(--color-cream) 14%, transparent);
+}
+.resume__close svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.resume :focus-visible {
+  outline: 2px solid var(--color-saffron);
+  outline-offset: 2px;
+}
+.resume__doc {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: oklch(30% 0.005 60);
+}
+@keyframes resume-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes resume-open {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 12px;
+  }
+}
+@media (max-width: 47.99rem) {
+  .resume__action {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .resume__backdrop,
+  .resume__window {
+    animation: none;
+  }
+}

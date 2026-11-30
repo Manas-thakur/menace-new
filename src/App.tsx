@@ -10,6 +10,7 @@ import { INTRO_DONE } from './lib/intro';
 import { Navbar } from './sections/Navbar/Navbar';
 import { DeepToast } from './components/deep/DeepToast';
 import { LinerNotes } from './components/deep/LinerNotes';
+import { ResumeViewer } from './components/resume/ResumeViewer';
 
 export type SectionProps = { index: number };
 
@@ -165,6 +166,7 @@ function FullPage() {
       <div className="grain" aria-hidden="true" />
       <DeepToast />
       <LinerNotes />
+      <ResumeViewer />
     </>
   );
 }

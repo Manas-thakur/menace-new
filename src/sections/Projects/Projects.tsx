@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import type { SectionProps } from '../../App';
 import { Drawer } from '../../components/primitives/Drawer';
 import { Marquee } from '../../components/primitives/Marquee';
-import { stack, stations } from '../../data/profile';
+import { stations } from '../../data/profile';
 import { deepCut } from '../../data/deep';
 import { discover } from '../../lib/deep';
 import { gsap, useGSAP, SplitText } from '../../lib/gsap';
@@ -273,7 +273,6 @@ export function Projects({ index }: SectionProps) {
 
   const onAir = current === SECRET;
   const station = onAir ? null : stations[current];
-  const tickerItems = stack.flatMap((g) => g.items);
 
   return (
     <Drawer id="projects" index={index} label="Projects" className="projects">
@@ -350,11 +349,6 @@ export function Projects({ index }: SectionProps) {
               </button>
             </div>
           </div>
-        </div>
-
-        <div className="projects__tickers">
-          <Marquee items={tickerItems} variant="strip" speed={140} repeat={1} />
-          <Marquee items={tickerItems.slice().reverse()} variant="strip" direction="right" speed={160} repeat={1} className="projects__ticker--ink" decorative />
         </div>
       </div>
     </Drawer>

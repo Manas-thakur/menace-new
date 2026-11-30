@@ -51,18 +51,6 @@
   );
 }
 
-/* ── Tape laid across the upper drawer ── */
-.about__tape {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(var(--nav-h) + clamp(0.75rem, 1.5vw, 2.5rem));
-  z-index: 6;
-  pointer-events: none;
-}
-.about__tape .marquee--tape {
-  --mq-size: clamp(1.3rem, 2.3vw, 3.6rem);
-}
-
 /* ── Layout ── */
 .about__root {
   position: relative;
@@ -71,7 +59,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xl);
   min-height: 100svh;
-  padding: calc(var(--nav-h) + clamp(6rem, 22vw, 8.5rem)) var(--gutter) var(--space-xl);
+  padding: calc(var(--nav-h) + clamp(1.5rem, 6vw, 3rem)) var(--gutter) var(--space-xl);
 }
 
 .about__copy {
@@ -96,7 +84,7 @@
     grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
     gap: var(--space-lg);
     align-items: center;
-    padding-block: calc(var(--nav-h) + clamp(4rem, 5.2vw, 8rem)) var(--space-md);
+    padding-block: calc(var(--nav-h) + clamp(1.5rem, 3vw, 4rem)) var(--space-md);
   }
   .about__wall-wrap {
     grid-column: 1;

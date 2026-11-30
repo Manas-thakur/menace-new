@@ -487,8 +487,6 @@ export const stack: StackGroup[] = [
   },
 ];
 
-/* ── Ticker copy ────────────────────────────────────────── */
-export const tapeLine = ['AI Engineer @ Ocally', 'AI infra', 'Harness engineering', 'Agentic systems', 'Computer vision', 'Delhi × Daegu × Palo Alto'];
 
 export const greetings = [
   { text: 'नमस्ते', lang: 'hi', script: 'deva' },

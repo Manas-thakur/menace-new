@@ -11,6 +11,7 @@ import {
 import { scrollToSection } from '../../lib/scroll';
 import { siSpotify } from 'simple-icons';
 import { profile } from '../../data/profile';
+import { openResume } from '../../lib/resume';
 import './Desktop.css';
 
 /* The cover is a desktop: the pond is its wallpaper, the navbar its dock on the bottom edge (Navbar.css), the note
@@ -215,7 +216,7 @@ function DeskIcon({ icon, i }: { icon: Icon; i: number }) {
         className="desk-icon"
         href={icon.external ? icon.to : `#${icon.to}`}
         draggable={false}
-        {...(icon.external ? { target: '_blank', rel: 'noreferrer' } : { onClick: open })}
+        {...(icon.external ? { target: '_blank', rel: 'noreferrer', onClick: (e: MouseEvent) => openResume(e) } : { onClick: open })}
         {...d.handlers}
       >
         <Glyph kind={icon.kind} />

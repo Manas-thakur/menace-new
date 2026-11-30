@@ -1,12 +1,11 @@
 import { useRef } from 'react';
 import type { SectionProps } from '../../App';
 import { Drawer } from '../../components/primitives/Drawer';
-import { Marquee } from '../../components/primitives/Marquee';
 import { gsap, useGSAP, SplitText } from '../../lib/gsap';
 import { Draggable } from '../../lib/drag';
 import { prefersReducedMotion } from '../../lib/motion';
 import { drawerOf, onDrawerEnter } from '../../lib/enter';
-import { profile, tapeLine, zones } from '../../data/profile';
+import { profile, zones } from '../../data/profile';
 import { StickerWall } from './StickerWall';
 import './About.css';
 
@@ -111,10 +110,6 @@ export function About({ index }: SectionProps) {
       </svg>
       <div className="about__bg about__bg--feather tx tx-feather" aria-hidden="true" />
       <div className="about__bg about__bg--scrim tx" aria-hidden="true" />
-
-      <div className="about__tape">
-        <Marquee items={tapeLine} variant="tape" tilt={-3.5} speed={46} />
-      </div>
 
       <div ref={rootRef} className="about__root">
         <div className="about__copy">

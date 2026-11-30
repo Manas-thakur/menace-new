@@ -15,12 +15,15 @@
   gap: var(--space-sm);
   width: fit-content;
   max-width: calc(100% - 2 * var(--gutter));
-  height: var(--dock-h);
-  margin: calc(-1 * (var(--dock-h) + var(--dock-gap))) auto var(--dock-gap);
-  padding: 0.35rem 0.4rem 0.35rem 0.4rem;
-  border: 1px solid color-mix(in oklch, var(--color-cream) 14%, transparent);
-  border-radius: var(--radius-pill);
-  background: color-mix(in oklch, var(--color-night) 92%, transparent);
+  /* a taller, lighter shelf as the dock, the pill as the navbar (--morph, Navbar.tsx); the margin under it gives back
+   * whatever height it loses, so the page below never moves */
+  --bar-h: calc(var(--nav-bar-h) + (var(--dock-h) - var(--nav-bar-h)) * var(--dock));
+  height: var(--bar-h);
+  margin: calc(-1 * (var(--dock-h) + var(--dock-gap))) auto calc(var(--dock-gap) + var(--dock-h) - var(--bar-h));
+  padding: 0.35rem calc(0.4rem + 0.35rem * var(--dock));
+  border: 1px solid color-mix(in oklch, var(--color-cream) calc(14% + 12% * var(--dock)), transparent);
+  border-radius: calc(1.5rem + 0.3rem * var(--morph));
+  background: color-mix(in oklch, var(--color-night) calc(66% + 26% * var(--morph)), transparent);
   color: var(--nav-ink);
   box-shadow:
     0 1px 0 color-mix(in oklch, var(--color-sheen) 8%, transparent) inset,
@@ -68,7 +71,9 @@
   gap: 0.15rem;
 }
 .navbar__link {
-  display: block;
+  position: relative;
+  display: flex;
+  align-items: center;
   padding: 0.5em 0.85em 0.45em;
   border-radius: var(--radius-pill);
   color: var(--nav-dim);
@@ -89,6 +94,176 @@
   .navbar__link:not(.is-active):hover {
     background: color-mix(in oklch, var(--color-cream) 12%, transparent);
     color: var(--nav-ink);
+  }
+}
+
+/* ── the dock: on the cover each section is a tile ──
+ * --morph (set from the scroll, Navbar.tsx) runs 0 while the bar is the dock to 1 once it has pinned as the navbar,
+ * over the last stretch before it pins. Everything below follows it, so dock turns into navbar exactly as fast as the
+ * page moves, and back: the tiles shrink (keeping their shape) and fade, the words widen to their own width and fade
+ * in, the links' padding and the active tab come up. The bar's height never changes, so nothing on the page moves.
+ * Fully docked (data-docked), rest on a tile and it rises and grows, its neighbours a little, with its name above. */
+.navbar {
+  --morph: 1;
+  --dock: calc(1 - var(--morph));
+}
+.navbar__link--saffron {
+  --tile: var(--color-saffron);
+}
+.navbar__link--paper {
+  --tile: var(--color-paper);
+}
+.navbar__link--crimson {
+  --tile: var(--color-crimson);
+  --tile-ink: var(--color-cream);
+}
+.navbar__link--sky {
+  --tile: var(--color-sky);
+}
+.navbar__link--lotus {
+  --tile: var(--color-lotus);
+}
+.navbar__link--mint {
+  --tile: color-mix(in oklch, var(--color-peacock-green) 60%, var(--color-paper));
+}
+.navbar__link--gold {
+  --tile: var(--color-gold);
+}
+/* the link: its width eases from its tile's to its word's (both measured, px, in --twn / --lwn), its height from the
+ * tile's to the tab's; the tile and the word share its one cell */
+.navbar__link {
+  --wn: calc(var(--twn, 45) + (var(--lwn, 80) - var(--twn, 45)) * var(--morph));
+  display: grid;
+  /* one cell exactly the link's own size, so a word wider than it (scaled down) never pushes its tile off-centre */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: calc(var(--wn) * 1px);
+  height: calc(3rem + (2.2rem - 3rem) * var(--morph));
+  padding: 0;
+}
+.navbar__link.is-active {
+  /* the saffron tab only comes up in the second half, once the tile has gone */
+  --tab: clamp(0, (var(--morph) - 0.5) * 2, 1);
+  background: color-mix(in oklch, var(--nav-accent) calc(var(--tab) * 100%), transparent);
+  color: color-mix(in oklch, var(--color-ink) calc(var(--tab) * 100%), var(--nav-dim));
+}
+.navbar__slot,
+.navbar__label {
+  grid-area: 1 / 1;
+}
+/* the tile: shrinks and fades out over the first half */
+.navbar__slot {
+  position: relative;
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  pointer-events: none;
+}
+.navbar__tile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 0.85rem;
+  background:
+    radial-gradient(120% 70% at 50% 0%, oklch(100% 0 0 / 0.5), transparent 62%),
+    linear-gradient(180deg, var(--tile), color-mix(in oklch, var(--tile) 80%, oklch(20% 0.02 60)));
+  color: var(--tile-ink, var(--color-ink));
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.55),
+    inset 0 -3px 5px oklch(0% 0 0 / 0.16),
+    0 0 0 1px oklch(0% 0 0 / 0.25),
+    0 6px 10px -2px oklch(0% 0 0 / 0.45);
+  opacity: clamp(0, 1 - var(--morph) * 2, 1);
+  scale: calc(1 - 0.45 * min(1, var(--morph) * 2));
+  transform-origin: 50% 50%;
+  transition:
+    scale 180ms var(--ease-out),
+    translate 180ms var(--ease-out);
+}
+.navbar__tile svg {
+  width: 1.65rem;
+  height: 1.65rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the word: fades in over the second half, scaled to the link's width so it always fits */
+.navbar__label {
+  justify-self: center;
+  white-space: nowrap;
+  opacity: clamp(0, (var(--morph) - 0.38) * 2.4, 1);
+  scale: min(1, calc(var(--wn) / var(--lwn, 80)));
+}
+.navbar__tip {
+  position: absolute;
+  bottom: calc(100% + 1.25rem);
+  left: 50%;
+  padding: 0.3em 0.65em 0.32em;
+  border-radius: 6px;
+  background: color-mix(in oklch, var(--color-night) 92%, transparent);
+  color: var(--color-cream);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  box-shadow: 0 6px 14px oklch(0% 0 0 / 0.4);
+  opacity: 0;
+  translate: -50% 4px;
+  pointer-events: none;
+  transition:
+    opacity 150ms var(--ease-out),
+    translate 150ms var(--ease-out);
+}
+.navbar:not([data-docked]) .navbar__tip {
+  display: none;
+}
+/* the section you're in, while docked: a dot under its tile, as a dock marks a running app */
+.navbar__link.is-active::after {
+  content: '';
+  position: absolute;
+  bottom: -0.42rem;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-cream);
+  opacity: calc(1 - var(--morph) * 2);
+  translate: -50% 0;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .navbar[data-docked] :is(.navbar__link, .navbar__cta):hover .navbar__tile,
+  .navbar[data-docked] :is(.navbar__link, .navbar__cta):focus-visible .navbar__tile {
+    scale: 1.38;
+    translate: 0 -0.7rem;
+  }
+  .navbar[data-docked] li:has(+ li > .navbar__link:hover) .navbar__tile,
+  .navbar[data-docked] li:has(> .navbar__link:hover) + li .navbar__tile {
+    scale: 1.14;
+    translate: 0 -0.25rem;
+  }
+  .navbar[data-docked] :is(.navbar__link, .navbar__cta):hover .navbar__tip,
+  .navbar[data-docked] :is(.navbar__link, .navbar__cta):focus-visible .navbar__tip {
+    opacity: 1;
+    translate: -50% -0.4rem;
+  }
+  .navbar[data-docked] .navbar__link:not(.is-active):hover {
+    background: none;
+  }
+}
+.navbar[data-docked] :is(.navbar__link, .navbar__cta):focus-visible {
+  outline: none;
+}
+.navbar[data-docked] :is(.navbar__link, .navbar__cta):focus-visible .navbar__tile {
+  outline: 2px solid var(--nav-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .navbar__tile,
+  .navbar__tip {
+    transition: none;
   }
 }
 
@@ -230,10 +405,67 @@
   .navbar {
     width: auto;
     margin-inline: var(--gutter);
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklch, var(--color-night) 92%, transparent);
   }
 }
 @media (max-width: 22rem) {
   .navbar__name {
     display: none;
   }
+}
+
+/* ── the dock on big screens: the name folds away, the badge is the first "app", and after a divider the résumé is a
+ * document tile; in the navbar the name, no divider, and the résumé back as its saffron-ringed pill ── */
+@media (min-width: 64rem) {
+  .navbar__badge {
+    width: calc(2.6rem + 0.45rem * var(--dock));
+  }
+  .navbar__brand {
+    gap: calc(0.6rem * var(--morph));
+    padding-inline-end: calc(0.5rem * var(--morph));
+  }
+  /* the name grows to its own width and is scaled to fit it as it does, so it's never cut mid-letter */
+  .navbar__name {
+    display: inline-block;
+    width: calc(var(--nw, 6em) * var(--morph));
+    scale: max(0.01, var(--morph));
+    transform-origin: 0 50%;
+    opacity: clamp(0, (var(--morph) - 0.4) * 2, 1);
+  }
+  .navbar__divider {
+    display: block;
+    flex-shrink: 0;
+    width: 1px;
+    height: calc(2.6rem * var(--dock));
+    margin-inline: calc(-0.25rem * var(--morph));
+    background: color-mix(in oklch, var(--color-cream) 28%, transparent);
+    opacity: var(--dock);
+  }
+  .navbar__cta {
+    --wn: calc(var(--twn, 56) + (var(--lwn, 110) - var(--twn, 56)) * var(--morph));
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    width: calc(var(--wn) * 1px);
+    height: calc(3rem + (2.4rem - 3rem) * var(--morph));
+    padding: 0;
+    border-color: color-mix(in oklch, var(--nav-accent) calc(clamp(0, (var(--morph) - 0.5) * 2, 1) * 100%), transparent);
+  }
+  .navbar[data-docked] .navbar__cta:hover {
+    background: none;
+  }
+}
+.navbar__divider {
+  display: none;
+}
+.navbar__tile--cv {
+  --tile: oklch(26% 0.02 60);
+  color: var(--color-saffron);
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-saffron),
+    inset 0 1px 0 oklch(100% 0 0 / 0.25),
+    0 0 0 1px oklch(0% 0 0 / 0.25),
+    0 6px 10px -2px oklch(0% 0 0 / 0.45);
 }

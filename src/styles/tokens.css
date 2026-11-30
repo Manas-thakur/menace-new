@@ -187,3 +187,13 @@
   --z-modal: 300;
   --z-grain: 400;
 }
+
+/* the bar pinned at the top as the navbar is --nav-bar-h tall; on big screens the dock it is on the cover is taller */
+:root {
+  --nav-bar-h: 3.6rem;
+}
+@media (min-width: 64rem) {
+  :root {
+    --dock-h: 4.6rem;
+  }
+}

@@ -7,6 +7,7 @@ import { useReducedMotion } from '../../lib/motion';
 import { scrollToSection } from '../../lib/scroll';
 import { discover } from '../../lib/deep';
 import { profile } from '../../data/profile';
+import { openResume } from '../../lib/resume';
 import { Record } from './Record';
 import { Deck } from './Deck';
 import { HiddenTrack } from './HiddenTrack';
@@ -130,7 +131,13 @@ export function Contact({ index }: SectionProps) {
           <ul className="contact__links" data-rise>
             {LINKS.map((l) => (
               <li key={l.href}>
-                <a className={`contact__pill ${l.primary ? 'contact__pill--primary' : ''}`} href={l.href} target="_blank" rel="noreferrer">
+                <a
+                  className={`contact__pill ${l.primary ? 'contact__pill--primary' : ''}`}
+                  href={l.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={l.href === profile.links.resume ? (e) => openResume(e) : undefined}
+                >
                   {l.label}
                   {l.note && <span className="contact__pill-note">· {l.note}</span>}
                   <span aria-hidden="true">↗</span>

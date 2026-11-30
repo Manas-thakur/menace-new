@@ -420,21 +420,6 @@
   color: var(--color-paper);
 }
 
-/* ── Foot tickers ───────────────────────────────────── */
-.projects__tickers {
-  position: relative;
-  z-index: 1;
-  display: grid;
-}
-.projects__tickers .marquee {
-  --mq-size: clamp(0.9rem, calc(var(--pu) * 1.05), 1.55rem);
-  --mq-pad: 0.42em;
-}
-.projects__ticker--ink {
-  --mq-bg: var(--color-ink);
-  --mq-fg: var(--color-paper);
-}
-
 /* ── Tablet & up: poster composition ────────────────── */
 @media (min-width: 64rem) {
   .projects__stage {
