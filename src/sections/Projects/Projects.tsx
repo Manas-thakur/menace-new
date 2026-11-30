@@ -1,7 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import type { SectionProps } from '../../App';
 import { Drawer } from '../../components/primitives/Drawer';
-import { Marquee } from '../../components/primitives/Marquee';
 import { stations } from '../../data/profile';
 import { deepCut } from '../../data/deep';
 import { discover } from '../../lib/deep';
@@ -21,8 +20,6 @@ const freqToRot = (f: number) => ((f - FMIN) / (FMAX - FMIN)) * TURN;
 const needleX = (f: number) => scaleX(f) - scaleX(FMIN);
 const LAST = stations.length - 1;
 const pad = (n: number) => String(n).padStart(2, '0');
-const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'];
-const countWord = WORDS[stations.length] ?? String(stations.length);
 
 /* Deep cut: a hidden station at 108.0, the very end of the band (and the number
  * of beads on a mala). It has no mark, no label and no place in the prev/next
@@ -56,7 +53,6 @@ export function Projects({ index }: SectionProps) {
   const staticRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const dragRef = useRef<Draggable | null>(null);
-  const tuneTl = useRef<gsap.core.Timeline | null>(null);
 
   const [current, setCurrent] = useState(0);
   const [tuning, setTuning] = useState(false);
@@ -78,16 +74,6 @@ export function Projects({ index }: SectionProps) {
     knobRef.current?.setAttribute('aria-valuenow', f.toFixed(1));
   };
 
-  const pump = () => {
-    if (prefersReducedMotion()) return;
-    gsap.to(grilleRef.current, {
-      keyframes: { scale: [1, 1.05, 1.01, 1.035, 1] },
-      transformOrigin: '50% 50%',
-      duration: 0.65,
-      ease: 'none',
-    });
-  };
-
   const { contextSafe } = useGSAP(
     () => {
       const reduced = prefersReducedMotion();
@@ -101,7 +87,6 @@ export function Projects({ index }: SectionProps) {
           // Draggable cancels the pointer's default, which would otherwise focus the
           // knob; focus it ourselves so the arrow, Home and End keys work after a click.
           knobRef.current?.focus({ preventScroll: true });
-          tuneTl.current?.kill();
           setTuning(true);
           setLive(false);
         },
@@ -110,9 +95,6 @@ export function Projects({ index }: SectionProps) {
           paint(f, false);
           const { index: n, distance } = nearest(f);
           if (distance < 0.35 && n !== currentRef.current) show(n);
-          // detuned → static; on a station → clear
-          const noise = gsap.utils.clamp(0, 1, (distance - 0.15) / 0.75);
-          gsap.set(staticRef.current, { opacity: noise * 0.9 });
         },
         onRelease() {
           const f = freqRef.current;
@@ -121,7 +103,8 @@ export function Projects({ index }: SectionProps) {
       });
       dragRef.current = drag;
 
-      if (reduced) return () => drag.kill();
+      // the entrance only with a mouse and full motion: on a phone the section is simply there
+      if (reduced || window.matchMedia('(pointer: coarse)').matches) return () => drag.kill();
 
       // ── Entrance: outline draws, needle seeks across the band and locks, title lands.
       const root = rootRef.current!;
@@ -149,10 +132,7 @@ export function Projects({ index }: SectionProps) {
           .to(cardWrap, { clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 0.95, clearProps: 'clipPath' }, 0.25)
           .to(seek, { f: 105.6, duration: 0.55, ease: 'power2.inOut', onUpdate: () => paint(seek.f, true) }, 0.2)
           .to(seek, { f: stations[0].freq, duration: 0.6, onUpdate: () => paint(seek.f, true) }, 0.75)
-          .add(() => {
-            drag.update();
-            pump();
-          }, 1.3);
+          .add(() => drag.update(), 1.3);
       });
 
       return () => {
@@ -164,80 +144,16 @@ export function Projects({ index }: SectionProps) {
     { scope: rootRef }
   );
 
-  /** The hidden station's cover counts its 108 beads in from the guru bead; the verse writes itself in. */
-  const revealQuiet = contextSafe(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const beads = root.querySelectorAll('.mala__bead');
-    gsap.fromTo(beads, { scale: 0, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 0.24, ease: 'expoOut', stagger: 0.005 });
-    gsap.fromTo(root.querySelector('.mala__guru'), { scale: 0, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 0.4, ease: 'riot', delay: 0.52 });
-    gsap.fromTo(
-      root.querySelectorAll('.station__verse-orig'),
-      { clipPath: 'inset(0% 100% 0% 0%)' },
-      { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'riot', delay: 0.16, clearProps: 'clipPath' }
-    );
-    gsap.fromTo(
-      root.querySelectorAll('.station__verse-trans, .station__verse .station__foot'),
-      { opacity: 0, y: 8 },
-      { opacity: 1, y: 0, duration: 0.5, ease: 'expoOut', stagger: 0.06, delay: 0.4, clearProps: 'transform,opacity' }
-    );
-  });
-
-  /** The station that just came on opens downwards (its row in the list, or the hidden station's card). */
-  const reveal = (duration: number) => {
-    const els = [artRef.current, bodyRef.current].filter(Boolean);
-    if (!els.length) return;
-    gsap.fromTo(els, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration, ease: 'expoOut', stagger: 0.06, clearProps: 'clipPath' });
-  };
-
-  /** Glide needle + knob to station `n`; static flickers while the card swaps.
-   * Tuned to the hidden station, the static clears into silence instead. */
+  /** Tune to station `n`: the needle, knob and list go straight there, no animation (it should feel instant, on a
+   * phone too). */
   const settle = contextSafe((n: number) => {
-    const reduced = prefersReducedMotion();
-    const secret = n === SECRET;
-    const from = freqRef.current;
-    const to = freqOf(n);
-    const swap = n !== currentRef.current || gsap.getProperty(staticRef.current, 'opacity') !== 0;
-    tuneTl.current?.kill();
-
-    if (reduced) {
-      paint(to, true);
-      show(n);
-      gsap.set(staticRef.current, { opacity: 0 });
-      dragRef.current?.update();
-      setTuning(false);
-      setLive(true);
-      if (secret) discover(quietCut.id);
-      return;
-    }
-
-    setTuning(true);
-    setLive(false);
-    const proxy = { f: from };
-    const tl = gsap.timeline({
-      onComplete: () => {
-        dragRef.current?.update();
-        setTuning(false);
-        setLive(true);
-        // found only once it locks on — never on load, never mid-drag
-        if (secret) discover(quietCut.id);
-        else pump();
-      },
-    });
-    tl.to(proxy, { f: to, duration: 0.7, ease: 'expoOut', onUpdate: () => paint(proxy.f, true) }, 0);
-    if (secret && swap) {
-      tl.to(staticRef.current, { opacity: 1, duration: 0.08, ease: 'none' }, 0)
-        .add(() => show(n), 0.12)
-        .add(revealQuiet, 0.2)
-        .add(() => reveal(0.6), 0.24)
-        .to(staticRef.current, { opacity: 0, duration: 0.7, ease: 'power1.out' }, 0.24);
-    } else if (swap) {
-      tl.to(staticRef.current, { opacity: 1, duration: 0.08, ease: 'none' }, 0)
-        .add(() => show(n), 0.12)
-        .add(() => reveal(0.55), 0.26)
-        .to(staticRef.current, { opacity: 0, duration: 0.3, ease: 'power2.out' }, 0.26);
-    }
-    tuneTl.current = tl;
+    paint(freqOf(n), true);
+    show(n);
+    dragRef.current?.update();
+    setTuning(false);
+    setLive(true);
+    // found only once it locks on — never on load, never mid-drag
+    if (n === SECRET) discover(quietCut.id);
   });
 
   /** Slider keys. Past the last station lies the end of the band. */
@@ -266,21 +182,6 @@ export function Projects({ index }: SectionProps) {
   return (
     <Drawer id="projects" index={index} label="Projects" className="projects">
       <div className="projects__root" ref={rootRef}>
-        <div className="tx tx-halftone projects__ht" aria-hidden="true" />
-        <div className="projects__ghosts" aria-hidden="true">
-          {[0, 1, 2].map((row) => (
-            <Marquee
-              key={row}
-              items={['Tune in', `${countWord} stations`, 'All signal, no noise']}
-              variant="ghost"
-              direction={row % 2 ? 'right' : 'left'}
-              speed={70 + row * 12}
-              repeat={2}
-              decorative
-            />
-          ))}
-        </div>
-
         <div className="projects__stage">
           <header className="projects__head">
             <h2 className="projects__title" ref={titleRef}>
@@ -378,9 +279,6 @@ export function Projects({ index }: SectionProps) {
                     );
                   })}
                 </ol>
-                <div className="projlist__static station__static loop" ref={staticRef} aria-hidden="true">
-                  <div className="station__noise loop" />
-                </div>
               </div>
             )}
           </div>

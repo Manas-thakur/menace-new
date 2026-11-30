@@ -16,27 +16,6 @@
   min-height: 100svh;
 }
 
-.projects__ht {
-  --tx-color: var(--color-royal-2);
-  --tx-opacity: 0.55;
-  --tx-size: 9px;
-  --ht-angle: 200deg;
-}
-
-/* ── Ghost rows ─────────────────────────────────────── */
-.projects__ghosts {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  align-content: space-evenly;
-  overflow: hidden;
-  pointer-events: none;
-}
-.projects__ghosts .marquee {
-  --mq-size: clamp(3rem, calc(var(--pu) * 9), 13rem);
-  opacity: 0.07;
-}
-
 /* ── Stage ──────────────────────────────────────────── */
 .projects__stage {
   position: relative;
@@ -827,20 +806,6 @@
 .projlist__credit {
   font: 400 0.78rem / 1.3 var(--font-mono);
   color: color-mix(in oklch, var(--color-cream) 60%, transparent);
-}
-/* tuning: a faint static over the list */
-.projlist__static {
-  border-radius: inherit;
-  background: color-mix(in oklch, var(--color-night) 40%, transparent);
-}
-.projlist__static::after {
-  background: repeating-linear-gradient(0deg, color-mix(in oklab, var(--color-cream) 10%, transparent) 0 2px, transparent 2px 4px);
-}
-.projlist.is-tuning .station__static::before {
-  animation: station-roll 0.55s linear infinite;
-}
-.projlist.is-tuning .station__noise {
-  animation: station-noise 0.24s steps(4) infinite;
 }
 /* desktop: all thirteen in one screen beside the radio, so the rows are tight and scale with its height */
 @media (min-width: 64rem) {
