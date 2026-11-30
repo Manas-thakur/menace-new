@@ -1,10 +1,11 @@
 import { Component, lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import { gsap, ScrollTrigger, useGSAP } from './lib/gsap';
+import { ScrollTrigger } from './lib/gsap';
 import { flags, prefersReducedMotion } from './lib/motion';
-import { keepFocusVisible, naturalTop, startSmoothScroll } from './lib/scroll';
+import { keepFocusVisible, startSmoothScroll } from './lib/scroll';
 import { SvgDefs } from './components/primitives/Print';
 import { Kit } from './components/primitives/Kit';
 import { PondHome } from './sections/PondHome/PondHome';
+import { SceneBackdrop } from './components/scene/SceneBackdrop';
 import { INTRO_DONE } from './lib/intro';
 import { Navbar } from './sections/Navbar/Navbar';
 import { DeepToast } from './components/deep/DeepToast';
@@ -28,8 +29,7 @@ const DRAWERS: { id: string; label: string; load: () => Promise<Section> }[] = [
   { id: 'press', label: 'Press', load: () => import('./sections/Press/Press').then((m) => m.Press) },
   { id: 'work', label: 'Work', load: () => import('./sections/Work/Work').then((m) => m.Work) },
   { id: 'projects', label: 'Projects', load: () => import('./sections/Projects/Projects').then((m) => m.Projects) },
-  { id: 'numbers', label: 'Numbers', load: () => import('./sections/Numbers/Numbers').then((m) => m.Numbers) },
-  { id: 'community', label: 'Community', load: () => import('./sections/Community/Community').then((m) => m.Community) },
+  { id: 'stack', label: 'Stack', load: () => import('./sections/Stack/Stack').then((m) => m.Stack) },
   { id: 'photos', label: 'Photos', load: () => import('./sections/Photos/Photos').then((m) => m.Photos) },
   { id: 'contact', label: 'Contact', load: () => import('./sections/Contact/Contact').then((m) => m.Contact) },
 ];
@@ -76,7 +76,7 @@ function useSections(ids: string[]) {
 }
 
 /**
- * How many drawers are on the page so far. Mounting all eight in one go asks a phone
+ * How many drawers are on the page so far. Mounting them all in one go asks a phone
  * to style and lay out the whole record in a single frame (seconds on a weak one),
  * right while the hero's intro is playing. So the intro gets the main thread to
  * itself, then the drawers arrive one per task, top first, with a frame painted in
@@ -116,77 +116,6 @@ function useMountedCount(total: number, loaded: boolean, immediate: boolean) {
   return count;
 }
 
-/**
- * A drawer that the next one has slid over completely is out of sight, at every
- * screen size: mark it covered so its loops pause and it is not painted. (Pinned
- * drawers still "intersect" the viewport, so the IntersectionObserver can't tell.)
- */
-function useCoveredDrawers(ready: boolean) {
-  useGSAP(
-    () => {
-      if (!ready) return;
-      const drawers = gsap.utils.toArray<HTMLElement>('.drawer');
-      drawers.forEach((el, i) => {
-        const next = drawers[i + 1];
-        if (!next) return;
-        ScrollTrigger.create({
-          start: () => naturalTop(next),
-          end: 'max',
-          invalidateOnRefresh: true,
-          onToggle: (self) => {
-            el.dataset.covered = String(self.isActive);
-          },
-        });
-      });
-    },
-    { dependencies: [ready] }
-  );
-}
-
-/** Each covered drawer recedes (scales back, dims) while the next slides over it. */
-function useStackRecede(ready: boolean) {
-  useGSAP(
-    () => {
-      if (!ready) return;
-      ScrollTrigger.refresh();
-      if (prefersReducedMotion()) return;
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 48rem)', () => {
-        const drawers = gsap.utils.toArray<HTMLElement>('.drawer');
-        drawers.forEach((el, i) => {
-          const next = drawers[i + 1];
-          if (!next) return;
-          const inner = el.querySelector<HTMLElement>(':scope > .drawer__inner');
-          const shade = el.querySelector<HTMLElement>(':scope > .drawer__shade');
-          if (!inner || !shade) return;
-          // Scale around the middle of the part that is actually on screen when pinned.
-          const origin = () => `50% ${Math.max(el.offsetHeight - window.innerHeight / 2, window.innerHeight / 2)}px`;
-          // Promote to compositor layers only while receding, so the drawer's content
-          // (SVG filters, text shadows) is rasterised once instead of every frame.
-          const promote = (on: boolean) => {
-            inner.style.willChange = on ? 'transform' : '';
-            shade.style.willChange = on ? 'opacity' : '';
-          };
-          gsap
-            .timeline({
-              scrollTrigger: {
-                start: () => naturalTop(next) - window.innerHeight,
-                end: () => naturalTop(next),
-                scrub: true,
-                invalidateOnRefresh: true,
-                onToggle: (self) => promote(self.isActive),
-              },
-            })
-            .fromTo(inner, { scale: 1, transformOrigin: origin }, { scale: 0.93, ease: 'none' }, 0)
-            .fromTo(shade, { opacity: 0 }, { opacity: 0.5, ease: 'none' }, 0);
-        });
-      });
-      return () => mm.revert();
-    },
-    { dependencies: [ready] }
-  );
-}
-
 function FullPage() {
   const sections = useSections(DRAWERS.map((d) => d.id));
   const mounted = useMountedCount(DRAWERS.length, sections !== null, flags.noIntro || prefersReducedMotion());
@@ -207,12 +136,12 @@ function FullPage() {
     document.fonts.ready.then(() => ScrollTrigger.refresh());
   }, [ready]);
 
-  useCoveredDrawers(ready);
-  useStackRecede(ready);
 
   return (
     <>
       <SvgDefs />
+      {/* the theme's scene behind every section, which float over it as the page scrolls */}
+      <SceneBackdrop />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -251,6 +180,7 @@ function Preview({ id }: { id: string }) {
   return (
     <div className="is-preview">
       <SvgDefs />
+      <SceneBackdrop />
       {isHero ? <PondHome index={0} /> : <Navbar />}
       {!isHero && Section && (
         <DrawerBoundary id={id} label={id}>

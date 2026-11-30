@@ -1,0 +1,29 @@
+/* the theme's scene, fixed behind every section; past the cover it softens behind the veil (--veil, 0..1, set as
+ * the page scrolls): blurred, and washed with the theme's colour */
+.scene-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.scene-backdrop squish-scene {
+  position: absolute;
+  /* a little larger than the screen, so the blur never pulls its edges in */
+  inset: calc(var(--veil-blur, 0px) * -2.5);
+  width: auto;
+  height: auto;
+  opacity: 0;
+  filter: blur(calc(var(--veil, 0) * var(--veil-blur, 0px)));
+  transition: opacity 700ms var(--ease-out);
+}
+.scene-backdrop.is-ready squish-scene {
+  opacity: 1;
+}
+.scene-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--veil-color, transparent);
+  opacity: calc(var(--veil, 0) * var(--veil-alpha, 0));
+}

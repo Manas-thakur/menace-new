@@ -6,6 +6,8 @@
 // classic in its original language with a free translation, or a plain fact about
 // the object it is hidden in. Rewrite anything — the site reads it from here.
 
+import { theme } from '../themes';
+
 export type DeepLang = 'en' | 'hi' | 'sa' | 'ko' | 'ja';
 
 export type DeepLine = { text: string; lang?: DeepLang };
@@ -31,7 +33,8 @@ export const sides = {
   b: 'Side B is what I mean.',
 };
 
-export const deepCuts: DeepCut[] = [
+/* As pressed. What the cover's scene holds when touched (cut 02) is the theme's (src/themes): see deepCuts below. */
+const pressed: DeepCut[] = [
   {
     id: 'mind',
     no: 1,
@@ -79,32 +82,14 @@ export const deepCuts: DeepCut[] = [
     id: 'step',
     no: 5,
     title: 'One step',
-    where: 'Departures · the station clock',
-    hint: 'Ask the station clock.',
+    where: 'Work · track A1',
+    hint: 'Find where it all began.',
     lines: [{ text: '천 리 길도 한 걸음부터', lang: 'ko' }, { text: 'Even a thousand-li road begins with a single step.' }],
-    source: 'Korean proverb. Delhi to Daegu was walked the same way.',
-  },
-  {
-    id: 'love',
-    no: 6,
-    title: 'With love',
-    where: 'Community · the back of the auto',
-    hint: 'Read the back of the auto.',
-    lines: [{ text: 'देखो मगर प्यार से', lang: 'hi' }, { text: 'Look — but with love.' }],
-    source: 'Painted on the backs of trucks and autos all over India.',
-  },
-  {
-    id: 'becoming',
-    no: 7,
-    title: 'Becoming',
-    where: 'Darkroom · the edge of the film',
-    hint: 'Some things only show under the loupe.',
-    lines: [{ text: 'somewhere between becoming and being forgotten.' }],
-    source: 'Manas, on Instagram. A photograph waits on the film as a latent image until the dark develops it.',
+    source: 'Korean proverb, stamped on the sleeve of track A1. Delhi to Daegu to Palo Alto was walked the same way.',
   },
   {
     id: 'deadwax',
-    no: 8,
+    no: 6,
     title: 'Dead wax',
     where: 'Side B · the run-out groove',
     hint: 'Look between the last groove and the label.',
@@ -113,7 +98,7 @@ export const deepCuts: DeepCut[] = [
   },
   {
     id: 'hidden',
-    no: 9,
+    no: 7,
     title: 'Hidden track',
     where: 'Side B · the centre hole',
     hint: 'Every record has a hole in the middle.',
@@ -121,6 +106,9 @@ export const deepCuts: DeepCut[] = [
     source: 'Manas, on Instagram.',
   },
 ];
+
+/** The cuts, with the theme's own poem for its scene. */
+export const deepCuts: DeepCut[] = pressed.map((c) => (c.id === 'pond' ? { ...c, ...theme.cover.touch } : c));
 
 export const deepCut = (id: string) => deepCuts.find((c) => c.id === id)!;
 

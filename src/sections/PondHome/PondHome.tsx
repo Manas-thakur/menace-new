@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { SectionProps } from '../../App';
 import { Drawer } from '../../components/primitives/Drawer';
 import { flags, prefersReducedMotion } from '../../lib/motion';
@@ -9,11 +9,13 @@ import { deepCut } from '../../data/deep';
 import { discover } from '../../lib/deep';
 import { useDelhiSky, type Sky } from '../../lib/delhiSky';
 import { useReveal } from '../Hero/useReveal';
+import { theme } from '../../themes';
+import { DesktopIcons, MenuBar, NowPlaying, Terminal } from './Desktop';
 import './PondHome.css';
 
 /* Side A — मानस, the mind, the same word as the lake Mānasarovar: so the home page is a pond.
- * Squishkit's Lily pond (src/vendor/squishkit, MIT), full bleed, in its doodle look: koi gliding
- * under the pads, water lilies, a frog, dragonflies, ripples. Over it, a note pinned to the page:
+ * Squishkit's Lily pond (src/vendor/squishkit, MIT), in its doodle look, fixed behind the whole site (PondBackdrop):
+ * koi gliding under the pads, water lilies, a frog, dragonflies, ripples. Over it, a note pinned to the page:
  * a taped card with the name and the line, a sticky note for right now, pencil marks in the margin. Touch the water and an old poem surfaces. */
 
 const SECTIONS: [string, string][] = [
@@ -37,12 +39,8 @@ function useLocalTime(timeZone: string) {
 }
 
 export function PondHome({ index }: SectionProps) {
-  const stageRef = useRef<HTMLDivElement>(null);
-  const hostRef = useRef<HTMLDivElement>(null);
-  const sceneEl = useRef<HTMLElement | null>(null);
   const [intro] = useState(() => !flags.noIntro && !prefersReducedMotion());
   const [introDone, setIntroDone] = useState(() => !intro);
-  const [ready, setReady] = useState(false);
   const [poem, setPoem] = useState(false);
   const time = useLocalTime(profile.timeZone);
   const { sky } = useDelhiSky();
@@ -60,45 +58,6 @@ export function PondHome({ index }: SectionProps) {
     }, 900);
     return () => window.clearTimeout(id);
   }, [intro]);
-
-  // The pond loads after the first paint, in its own chunk, and holds still whenever it can't be seen.
-  useEffect(() => {
-    let alive = true;
-    const stage = stageRef.current;
-    if (!stage) return;
-    let mo: MutationObserver | null = null;
-    const sync = () => {
-      const drawer = stage.closest<HTMLElement>('.drawer');
-      // pinned under the next drawer it still "intersects": tell it to hold still
-      sceneEl.current?.toggleAttribute(
-        'still',
-        document.hidden || drawer?.dataset.offscreen === 'true' || drawer?.dataset.covered === 'true',
-      );
-    };
-    import('../../vendor/squishkit/scenes/index.js').then(() => {
-      if (!alive || !hostRef.current) return;
-      const el = document.createElement('squish-scene');
-      el.setAttribute('name', 'pond');
-      el.setAttribute('look', 'crayon'); // Squishkit's doodle look: wax crayon on warm paper
-      el.setAttribute('px', window.innerWidth < 600 ? '3' : '4');
-      el.setAttribute('aria-hidden', 'true');
-      hostRef.current.appendChild(el);
-      sceneEl.current = el;
-      const drawer = stage.closest<HTMLElement>('.drawer');
-      mo = new MutationObserver(sync);
-      if (drawer) mo.observe(drawer, { attributes: true, attributeFilter: ['data-offscreen', 'data-covered'] });
-      document.addEventListener('visibilitychange', sync);
-      sync();
-      requestAnimationFrame(() => alive && setReady(true));
-    });
-    return () => {
-      alive = false;
-      mo?.disconnect();
-      document.removeEventListener('visibilitychange', sync);
-      sceneEl.current?.remove();
-      sceneEl.current = null;
-    };
-  }, []);
 
   // Deep cut 02 — touch the water: Bashō's old pond.
   useEffect(() => {
@@ -118,9 +77,16 @@ export function PondHome({ index }: SectionProps) {
 
   return (
     <Drawer id="top" index={index} label="Introduction" className="pondhome">
-      <div ref={stageRef} className={`pondhome__stage ${intro ? 'is-intro' : ''} ${ready ? 'is-ready' : ''}`}>
-        <div ref={hostRef} className="pondhome__water" aria-hidden="true" onClick={touch} />
-        <p className="visually-hidden">A lily pond seen from above: koi gliding under the pads, water lilies, a frog and dragonflies.</p>
+      <div className={`pondhome__stage ${intro ? 'is-intro' : ''}`}>
+        {/* the pond itself is behind the whole site (PondBackdrop); this is the water you can touch on the cover */}
+        <div className="pondhome__water" aria-hidden="true" onClick={touch} />
+        <p className="visually-hidden">{theme.cover.description}</p>
+
+        {/* the cover is a desktop: the pond its wallpaper, a menu bar on top, icons down the right, the navbar its dock */}
+        <MenuBar />
+        <DesktopIcons />
+        <NowPlaying />
+        <Terminal />
 
         {/* A note pinned over the pond: taped card, a sticky note, pencil marks in the margin. */}
         <div className="pondhome__note">
@@ -205,7 +171,7 @@ export function PondHome({ index }: SectionProps) {
               </p>
             ) : (
               <p key="psst" className="pondhome__psst" aria-hidden="true">
-                psst, the pond is real. touch it ↗
+                {theme.cover.psst}
               </p>
             )}
           </div>
@@ -214,8 +180,8 @@ export function PondHome({ index }: SectionProps) {
           </button>
         </div>
 
-        <a className="pondhome__credit" href="https://squishkit.vercel.app/site/scenes.html#pond" target="_blank" rel="noreferrer">
-          pond: squishkit
+        <a className="pondhome__credit" href={theme.scene.credit} target="_blank" rel="noreferrer">
+          {theme.scene.label}: squishkit
         </a>
       </div>
     </Drawer>

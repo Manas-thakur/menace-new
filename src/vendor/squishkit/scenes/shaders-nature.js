@@ -633,12 +633,20 @@ vec4 scene(vec2 uv) {
   float Z = 1.1, P = PX() * Z;
   vec2 zq = (q - vec2(A * .5, .5)) * Z + vec2(A * .5, .5);
   vec2 wq = zq + vec2(M.x * .006, 0.);
+  /* tensorman.me: the page scrolls over the pond, and the pond drifts with it, slower (uS, set by the page):
+   * the water and everything floating on it move past, the koi and dragonflies stay with you. dq is where on
+   * the drifting pond this pixel is; it goes on and on, a tile of pads at a time. */
+  float pan = uS;
+  vec2 dq = wq - vec2(0., pan);
+  float ty = floor(dq.y);
+  vec2 lq = vec2(dq.x, dq.y - ty);
+  bool flip = ty != 0. && hash(vec2(ty, 5.)) > .5;
   /* the water: deep green, caustics shimmering, the sky's soft reflection drifting */
-  float n = fbm3(wq * 2.5 + vec2(T * .02, 0.));
+  float n = fbm3(dq * 2.5 + vec2(T * .02, 0.));
   vec3 col = mix(C(26, 82, 96), C(48, 126, 120), n);
-  float c1 = noise(wq * 13. + vec2(T * .25, T * .1)), c2 = noise(wq * 14. - vec2(T * .2, -T * .15) + 5.);
+  float c1 = noise(dq * 13. + vec2(T * .25, T * .1)), c2 = noise(dq * 14. - vec2(T * .2, -T * .15) + 5.);
   col = mix(col, C(100, 180, 164), smoothstep(.06, .0, abs(c1 - c2)) * .28);
-  col = mix(col, C(170, 214, 214), smoothstep(.55, .8, fbm3(wq * 1.2 + vec2(T * .01, 3.))) * .22);
+  col = mix(col, C(170, 214, 214), smoothstep(.55, .8, fbm3(dq * 1.2 + vec2(T * .01, 3.))) * .22);
   /* koi gliding under the surface, each with a shadow on the bottom */
   for (int i = 0; i < 4; i++) {
     float fi = float(i), w = (.12 + .05 * h1(fi + 1.)) * (h1(fi + 2.) > .5 ? 1. : -1.), th = T * w + h1(fi) * 6.3;
@@ -671,14 +679,16 @@ vec4 scene(vec2 uv) {
   for (int i = 0; i < 7; i++) {
     float fi = float(i);
     vec3 pd = padAt(fi);
-    vec2 pc = vec2(pd.x * A, pd.y) + .006 * vec2(sin(T * .3 + fi), cos(T * .25 + fi * 2.));
-    vec2 r = wq - pc;
+    /* each tile of the drifting pond has the same pads, mirrored on some, with lilies of their own */
+    vec2 pc = vec2(flip ? A * (1. - pd.x) : pd.x * A, pd.y) + .006 * vec2(sin(T * .3 + fi + ty), cos(T * .25 + fi * 2.));
+    vec2 r = lq - pc;
     if (length(r - vec2(.012, -.016)) < pd.z && length(r) >= pd.z) col *= .72;
     if (length(r) > pd.z) continue;
     /* tensorman.me: a pad with a lily has its notch on the far side from the flower, so the notch never
      * cuts through the flower; every notch is edged dark like the rim */
-    bool lily = fi == 0. || fi == 3. || fi == 4.;
-    float na = (lily ? -.64 + .5 * (h1(fi + 11.) - .5) : h1(fi + 11.) * 6.283) + .1 * sin(T * .2 + fi), a = atan(r.y, r.x);
+    bool lily = ty == 0. ? (fi == 0. || fi == 3. || fi == 4.) : (fi != 2. && hash(vec2(fi, ty + 7.)) > .55);
+    bool pale = ty == 0. ? fi == 3. : hash(vec2(fi, ty + 9.)) > .7;
+    float na = (lily ? (flip ? 3.1416 + .64 : -.64) + .5 * (h1(fi + 11. + ty * 7.) - .5) : h1(fi + 11. + ty * 7.) * 6.283) + .1 * sin(T * .2 + fi), a = atan(r.y, r.x);
     float da = abs(mod(a - na + 3.1416, 6.2832) - 3.1416);
     if (da < .3 && length(r) > pd.z * .08) continue;
     sky = 0.;
@@ -686,19 +696,20 @@ vec4 scene(vec2 uv) {
     col = l > .45 ? C(136, 204, 100) : C(96, 174, 82);
     if (length(r) > pd.z - P * 1.2 || (length(r) > pd.z * .08 && (da - .3) * length(r) < P * 1.2)) col = C(54, 120, 64);
     if (sin(a * 11. + fi) > .93 && length(r) > pd.z * .15) col = mix(col, C(150, 214, 110), .7);
-    if (fi == 0. || fi == 3. || fi == 4.) {
-      vec2 lp = r + vec2(pd.z * .2, -pd.z * .15);
+    if (lily) {
+      vec2 lp = r + vec2((flip ? -1. : 1.) * pd.z * .2, -pd.z * .15);
       float fs = pd.z * .5, la = atan(lp.y, lp.x) + T * .05, rr = length(lp) / fs;
       if (rr < .55 + .45 * pow(abs(cos(la * 4.)), 1.5)) {
-        col = fi == 3. ? C(255, 246, 236) : C(255, 168, 200);
-        if (rr < .62 * (.55 + .45 * pow(abs(cos(la * 4. + .78)), 1.5))) col = fi == 3. ? C(255, 220, 230) : C(255, 222, 234);
+        col = pale ? C(255, 246, 236) : C(255, 168, 200);
+        if (rr < .62 * (.55 + .45 * pow(abs(cos(la * 4. + .78)), 1.5))) col = pale ? C(255, 220, 230) : C(255, 222, 234);
         if (rr < .24) col = C(255, 214, 80);
       }
     }
   }
-  /* a frog on the big pad */
+  /* a frog on the big pad (on the first tile, and on some further on) */
   vec3 fp = padAt(2.);
-  vec2 fr = (wq - vec2(fp.x * A, fp.y) - .006 * vec2(sin(T * .3 + 2.), cos(T * .25 + 4.)) - vec2(-.01, .005)) / 1.45;
+  vec2 fr = (lq - vec2(flip ? A * (1. - fp.x) : fp.x * A, fp.y) - .006 * vec2(sin(T * .3 + 2. + ty), cos(T * .25 + 4.)) - vec2(-.01, .005)) / 1.45;
+  if (ty != 0. && hash(vec2(ty, 13.)) < .5) fr = vec2(9.);
   float bre = 1. + .04 * sin(T * 2.);
   vec3 dk = C(70, 140, 64), fg = C(124, 200, 84);
   bool blink = fract(T * .23) < .04;
@@ -717,27 +728,29 @@ vec4 scene(vec2 uv) {
   for (int i = 0; i < 6; i++) {
     float fi = float(i);
     vec2 pc = vec2(fract(h1(fi + 20.) + T * .004 * (h1(fi + 21.) - .3)) * (A + .2) - .1, h1(fi + 22.) + .02 * sin(T * .3 + fi));
-    vec2 r = rot(T * .2 + fi) * (wq - pc);
+    vec2 r = rot(T * .2 + fi) * (lq - pc);
     if (length(r / vec2(.014, .008)) < 1.) { sky = 0.; col = r.x > 0. ? C(255, 196, 214) : C(255, 226, 236); }
   }
   /* a grassy bank in one corner, mossy stones in the other */
-  float bn = noise(zq * 9.);
-  if (length((zq - vec2(-.06 + M.x * .012, 1.1)) * vec2(.75, 1.)) < .3 + .04 * bn) {
+  /* (they drift away as the page scrolls, and don't come back) */
+  vec2 bq = zq - vec2(0., pan);
+  float bn = noise(bq * 9.);
+  if (length((bq - vec2(-.06 + M.x * .012, 1.1)) * vec2(.75, 1.)) < .3 + .04 * bn) {
     sky = 0.;
     col = mix(C(96, 156, 74), C(136, 194, 92), step(.5, hash(vec2(G.x, floor(G.y / 3.)))));
-    if (length((zq - vec2(-.06 + M.x * .012, 1.1)) * vec2(.75, 1.)) > .3 + .04 * bn - P * 2.) col = C(60, 110, 60);
+    if (length((bq - vec2(-.06 + M.x * .012, 1.1)) * vec2(.75, 1.)) > .3 + .04 * bn - P * 2.) col = C(60, 110, 60);
   }
   for (int i = 0; i < 4; i++) {
     float fi = float(i);
     vec2 sc = vec2(A + .02 - .09 * fi - .04 * h1(fi) + M.x * .012, .02 + .05 * mod(fi, 2.) + .03 * h1(fi + 2.));
     float sr = .05 + .03 * h1(fi + 4.);
-    vec2 r = zq - sc;
+    vec2 r = bq - sc;
     if (length(r - vec2(-.008, -.01)) < sr && length(r) >= sr) col *= .7;
     if (length(r) < sr) {
       sky = 0.;
       float l = dot(r / sr, normalize(vec2(-.6, .8)));
       col = l > .35 ? C(196, 192, 200) : l > -.3 ? C(152, 148, 164) : C(110, 106, 126);
-      if (l > .2 && noise(zq * 30. + fi) > .55) col = C(116, 170, 92);
+      if (l > .2 && noise(bq * 30. + fi) > .55) col = C(116, 170, 92);
     }
   }
   /* dragonflies darting over it all */
@@ -754,6 +767,23 @@ vec4 scene(vec2 uv) {
       if (length(vec2(al - wo, abs(ac) - .024 * fl) / vec2(.008, .023 * fl)) < 1.) col = mix(col, C(230, 244, 255), .6);
     }
     if (abs(ac) < P * (al > .004 ? 1.2 : .7) && al > -.05 && al < .014) { sky = 0.; col = al > .004 ? C(30, 60, 120) : C(70, 160, 240); }
+  }
+  /* tensorman.me: the light changes as the page goes on (uO, set by the page): golden toward evening (x),
+   * then night (y), with the moon in the water and fireflies over it */
+  float dusk = uO.x, night = uO.y;
+  col = mix(col, col * vec3(1.16, .9, .74) + vec3(.07, .025, 0.), dusk * (1. - night) * .8);
+  col = mix(col, col * vec3(.3, .38, .66), night * .82);
+  if (night > 0.) {
+    vec2 mp = vec2(A * .74, .8);
+    float md = length((q - mp) * vec2(1., 1.7)) + .012 * sin(q.y * 70. + T * 2.) * sat(.12 - abs(q.y - mp.y)) * 8.;
+    col += C(214, 226, 255) * night * (.6 * smoothstep(.075, .06, md) + .16 * exp(-md * 7.));
+    for (int i = 0; i < 9; i++) {
+      float fi = float(i);
+      vec2 fp2 = vec2(A * fract(h1(fi + 40.) + .03 * sin(T * .3 + fi)), fract(h1(fi + 41.) + .025 * sin(T * .4 + fi * 2.)));
+      float glow = .5 + .5 * sin(T * 1.6 + fi * 3.);
+      float d = length(q - fp2);
+      col += C(226, 255, 150) * night * glow * (smoothstep(.009, .004, d) + .3 * exp(-d * 50.));
+    }
   }
   return vec4(col, sky);
 }`,

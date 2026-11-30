@@ -19,7 +19,8 @@ html {
 
 body {
   min-height: 100svh;
-  background: var(--color-mustard);
+  /* under the scene (src/components/scene): night, which is what the veiled scene reads as behind the sections */
+  background: var(--color-night);
   color: var(--color-ink);
   font-family: var(--font-serif);
   font-size: var(--text-md);

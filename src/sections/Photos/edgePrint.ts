@@ -1,9 +1,9 @@
 // Edge printing: a line pressed into the film's rebate, beside the MENACE 400 marks.
-// At normal size it is texture; under the loupe it reads. Deep cut "becoming".
-import { deepCut } from '../../data/deep';
+// At normal size it is texture; under the loupe it reads. It was deep cut "becoming" while the contact sheet was on
+// the site; the sheet is off now, so the line lives here and is no longer one of the cuts (discover() ignores it).
 import type { SheetLayout } from './geometry';
 
-export const EDGE_CUT = deepCut('becoming');
+export const EDGE_CUT = { id: 'becoming', no: 0, lines: [{ text: 'somewhere between becoming and being forgotten.' }] } as const;
 
 /** Share Tech Mono's advance (em) plus the edge print's tracking; one line height. */
 const ADV = 0.54;

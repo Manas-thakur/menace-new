@@ -166,112 +166,6 @@
   translate: 0 1px;
 }
 
-/* ── The view switch: a bakelite enlarger-timer plate ── */
-.vs {
-  --plate: color-mix(in oklch, var(--color-ink) 86%, var(--color-chai));
-  --plate-hi: color-mix(in oklch, var(--color-ink-soft) 55%, var(--color-ink));
-  --engrave: color-mix(in oklch, var(--color-paper-3) 86%, var(--color-chai-light));
-  position: relative;
-  display: inline-flex;
-  align-items: stretch;
-  gap: 0.2rem;
-  padding: 0.32rem 1.2rem;
-  border-radius: 0.55rem;
-  background: linear-gradient(180deg, var(--plate-hi), var(--plate) 52%, color-mix(in oklch, var(--plate) 78%, var(--color-night)));
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklch, var(--color-paper) 14%, transparent),
-    inset 0 -2px 0 color-mix(in oklch, var(--color-night) 70%, transparent),
-    0 12px 18px -12px color-mix(in oklch, var(--color-shadow) 85%, transparent);
-}
-.vs__screw {
-  position: absolute;
-  top: 50%;
-  width: 0.5rem;
-  height: 0.5rem;
-  translate: 0 -50%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--color-paper-3), var(--color-khaki) 55%, var(--color-ink-2));
-}
-.vs__screw::after {
-  content: '';
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  top: calc(50% - 0.5px);
-  height: 1px;
-  background: var(--color-ink);
-  rotate: 35deg;
-}
-.vs__screw--l {
-  left: 0.42rem;
-}
-.vs__screw--r {
-  right: 0.42rem;
-}
-.vs__screw--r::after {
-  rotate: -20deg;
-}
-.vs__btn {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 0.32rem;
-  min-height: 2.75rem;
-  padding: 0.3rem 0.7rem 0.38rem;
-  border-radius: 0.38rem;
-  font: 800 var(--text-xs) / 1 var(--font-condensed);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--engrave);
-  text-shadow:
-    0 1px 0 color-mix(in oklch, var(--color-night) 85%, transparent),
-    0 -1px 0 color-mix(in oklch, var(--color-paper) 10%, transparent);
-  transition:
-    background-color var(--dur-short) var(--ease-out),
-    color var(--dur-short) var(--ease-out);
-}
-.vs__btn[aria-pressed='true'] {
-  background: color-mix(in oklch, var(--color-night) 55%, transparent);
-  box-shadow: inset 0 2px 5px color-mix(in oklch, var(--color-night) 90%, transparent);
-  color: var(--color-paper);
-}
-@media (hover: hover) and (pointer: fine) {
-  .vs__btn:not([aria-pressed='true']):hover {
-    background: color-mix(in oklch, var(--color-paper) 7%, transparent);
-    color: var(--color-paper);
-  }
-}
-.vs__btn:active {
-  translate: 0 1px;
-}
-.vs__lamp {
-  width: 0.48rem;
-  height: 0.48rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, color-mix(in oklch, var(--color-maroon) 70%, var(--color-ink)), var(--color-maroon-deep));
-  box-shadow: inset 0 0 0 1px var(--color-night);
-  transition:
-    background-color var(--dur-short) var(--ease-out),
-    box-shadow var(--dur-short) var(--ease-out);
-}
-.vs__btn[aria-pressed='true'] .vs__lamp {
-  background: radial-gradient(circle at 40% 35%, var(--color-paper), var(--color-signal) 45%, var(--color-crimson));
-  box-shadow: 0 0 0.55rem 0.12rem color-mix(in oklch, var(--color-signal) 55%, transparent);
-}
-.vs__long {
-  display: none;
-}
-
-@media (min-width: 40rem) {
-  .vs__long {
-    display: inline;
-  }
-  .vs__short {
-    display: none;
-  }
-}
-
 @media (min-width: 64rem) {
   .photos__room {
     padding-top: calc(var(--nav-h) + clamp(1rem, 1.6vw, 2.75rem));
@@ -288,4 +182,28 @@
   .photos__controls {
     justify-content: flex-end;
   }
+}
+
+/* ── Over any scene ──────────────────────────────────────
+ * This section floats over the theme's scene (src/themes), behind its veil, instead of its own background, so its
+ * words are set in light inks that read on the veiled scene, bright or dark (npm run check:themes measures it). */
+.photos {
+  --room-dim: color-mix(in oklch, var(--color-paper-2) 88%, transparent);
+}
+.photos__handle {
+  color: color-mix(in oklch, var(--color-signal) 30%, var(--color-paper));
+}
+.photos__lamp {
+  color: color-mix(in oklch, var(--color-saffron) 55%, var(--color-paper));
+}
+.photos__handle {
+  color: color-mix(in oklch, var(--color-signal) 18%, var(--color-paper));
+}
+
+/* small words set straight on the scene get a soft dark halo, so a star or a bright pad behind them never takes them */
+.photos__meta,
+.photos__lamp {
+  text-shadow:
+    0 0 0.4em color-mix(in oklch, var(--color-night) 85%, transparent),
+    0 0 0.15em var(--color-night);
 }

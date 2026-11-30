@@ -6,7 +6,6 @@ import { drawerOf, onDrawerEnter } from '../../lib/enter';
 import { useReducedMotion } from '../../lib/motion';
 import { instagram, photos } from '../../data/photos';
 import type { View } from './geometry';
-import { ViewSwitch } from './ViewSwitch';
 import { Stage } from './Stage';
 import { Lightbox, type LightboxState } from './Lightbox';
 import './Photos.css';
@@ -17,32 +16,21 @@ const byDate = [...photos].sort((a, b) => a.iso.localeCompare(b.iso));
 const SPAN = `${byDate[0].date} — ${byDate[byDate.length - 1].date}`;
 const HANDLE = `@${instagram.replace(/\/$/, '').split('/').pop()}`;
 
-const ANNOUNCE: Record<View, string> = {
-  line: 'On the line: the picks hang up to dry; the rest of the roll is in the developing tray.',
-  sheet: `Contact sheet: all ${photos.length} frames as negatives on a light table. Move the loupe, or focus a frame, to see it in positive.`,
-  wheel: 'Colour wheel: every frame placed by its colour — hue around the wheel, saturation out from the grey centre.',
-};
+/** One way to see the roll now: round a colour wheel. (Stage still knows the line and the contact sheet.) */
+const VIEW: View = 'wheel';
+const noView = () => {};
 
 /**
- * The Darkroom — Manas's photographs, three ways: hung on the line, laid out as a
- * contact sheet under a loupe, and sorted round a colour wheel. Every print is the
- * same element in all three, so switching views deals the whole roll across the room.
+ * The Darkroom — Manas's photographs sorted round a colour wheel: hue around the wheel, saturation out from the grey
+ * centre. Spin it, rest on a frame to preview it, open it in the viewer.
  */
 export function Photos({ index }: SectionProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const [view, setView] = useState<View>('line');
-  const [announce, setAnnounce] = useState('');
+  const view = VIEW;
   const [entered, setEntered] = useState(false);
   const [viewer, setViewer] = useState<LightboxState>(null);
 
-  const viewRef = useRef<View>('line');
-  const changeView = useCallback((v: View) => {
-    if (viewRef.current === v) return;
-    viewRef.current = v;
-    setView(v);
-    setAnnounce(ANNOUNCE[v]);
-  }, []);
   const open = useCallback((i: number, from: HTMLElement) => setViewer({ index: i, from }), []);
 
   useGSAP(
@@ -74,7 +62,7 @@ export function Photos({ index }: SectionProps) {
           <div className="photos__title-block">
             <p className="photos__lamp" data-rise>
               <i className="photos__bulb loop" aria-hidden="true" />
-              <span>{view === 'sheet' ? 'Lightbox on' : 'Safelight on'}</span>
+              <span>Safelight on</span>
             </p>
             <h2 className="photos__title" data-rise>
               Darkroom
@@ -86,7 +74,6 @@ export function Photos({ index }: SectionProps) {
           <div className="photos__intro" data-rise>
             <p className="photos__lede">Things I stopped to photograph — Delhi, Daegu and the road between.</p>
             <div className="photos__controls">
-              <ViewSwitch view={view} onChange={changeView} />
               <a className="photos__insta" href={instagram} target="_blank" rel="noreferrer">
                 More on Instagram <span aria-hidden="true">↗</span>
                 <span className="photos__handle">{HANDLE}</span>
@@ -95,11 +82,8 @@ export function Photos({ index }: SectionProps) {
             </div>
           </div>
         </header>
-        <p className="visually-hidden" aria-live="polite">
-          {announce}
-        </p>
 
-        <Stage view={view} reduced={reduced} entered={entered} onView={changeView} onOpen={open} />
+        <Stage view={view} reduced={reduced} entered={entered} onView={noView} onOpen={open} />
 
         <Lightbox
           state={viewer}

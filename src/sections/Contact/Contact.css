@@ -921,3 +921,28 @@
     flex-wrap: nowrap;
   }
 }
+
+/* ── Over any scene ──────────────────────────────────────
+ * This section floats over the theme's scene (src/themes), behind its veil, instead of its own background, so its
+ * words are set in light inks that read on the veiled scene, bright or dark (npm run check:themes measures it). */
+.contact {
+  --contact-muted: color-mix(in oklch, var(--color-cream) 90%, transparent);
+}
+.contact {
+  --contact-muted: color-mix(in oklch, var(--color-cream) 95%, transparent);
+}
+.contact__here {
+  color: color-mix(in oklch, var(--color-signal) 28%, var(--color-paper));
+}
+
+/* small words set straight on the scene get a soft dark halo, so a star or a bright pad behind them never takes them */
+.contact__clock-zone,
+.contact__clock-meta,
+.contact__here,
+.contact__mood,
+.contact__copyright,
+.contact__colophon {
+  text-shadow:
+    0 0 0.4em color-mix(in oklch, var(--color-night) 85%, transparent),
+    0 0 0.15em var(--color-night);
+}

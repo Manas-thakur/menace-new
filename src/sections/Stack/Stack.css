@@ -1,0 +1,223 @@
+/* STACK — the title in Rye with its inked crimson shadow (as Projects), and beside it a sheet of stickers taped over
+ * the scene: cream backing paper with a printed head, a label per kind of tool, and a die-cut sticker per tool. */
+
+.stack {
+  --stack-halo:
+    0 0 0.4em color-mix(in oklch, var(--color-night) 85%, transparent),
+    0 0 0.15em var(--color-night);
+}
+
+.stack__root {
+  display: grid;
+  gap: var(--space-lg);
+  align-content: center;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + var(--space-lg)) var(--gutter) var(--space-xl);
+  color: var(--color-cream);
+}
+
+/* ── The title, set like Projects' ───────────────────── */
+.stack__title {
+  padding-bottom: 0.08em;
+  color: var(--color-cream);
+  font-family: var(--font-signage);
+  font-weight: 400;
+  font-size: clamp(3.1rem, 15vw, 5.5rem);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  -webkit-text-stroke: 0.018em var(--color-ink);
+  paint-order: stroke fill;
+  text-shadow:
+    0.035em 0.035em 0 var(--color-ink),
+    0.065em 0.065em 0 var(--color-crimson),
+    0.095em 0.095em 0 var(--color-ink);
+}
+.stack__sub {
+  margin-top: var(--space-xs);
+  color: var(--color-paper);
+  font-family: var(--font-condensed);
+  font-weight: 900;
+  font-size: clamp(1.35rem, 6vw, 2rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: var(--stack-halo);
+}
+
+/* ── The sheet ───────────────────────────────────────── */
+.sheet {
+  --sheet-ink: var(--color-ink);
+  --sheet-line: color-mix(in oklch, var(--color-ink) 16%, transparent);
+  position: relative;
+  min-width: 0;
+  padding: clamp(1.1rem, 1.8vw, 1.8rem) clamp(1rem, 1.8vw, 1.9rem) clamp(1.2rem, 2vw, 2rem);
+  border-radius: 6px;
+  background:
+    radial-gradient(color-mix(in oklch, var(--color-ink) 9%, transparent) 1px, transparent 1.4px) 0 0 / 14px 14px,
+    linear-gradient(170deg, var(--color-paper), var(--color-paper-2));
+  color: var(--sheet-ink);
+  box-shadow:
+    0 2px 0 color-mix(in oklch, var(--color-ink) 10%, transparent),
+    0 22px 40px color-mix(in oklch, var(--color-night) 45%, transparent);
+}
+/* the kiss-cut line round the sheet's edge */
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0.45rem;
+  border: 1.5px dashed var(--sheet-line);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.sheet__tape {
+  z-index: 2;
+  top: calc(-1 * clamp(0.5rem, 0.7vw, 0.9rem));
+}
+.sheet__tape--l {
+  left: clamp(1rem, 4%, 3rem);
+}
+.sheet__tape--r {
+  right: clamp(1rem, 4%, 3rem);
+}
+
+.sheet__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(0.6rem, 1.4svh, 1rem);
+  padding-bottom: 0.5rem;
+  border-bottom: 3px double var(--sheet-line);
+  color: color-mix(in oklch, var(--sheet-ink) 70%, transparent);
+  font: 400 var(--text-xs) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (max-width: 29.99rem) {
+  .sheet__head span:last-child {
+    display: none;
+  }
+}
+
+.sheet__groups {
+  display: grid;
+  gap: clamp(0.7rem, 1.6svh, 1.15rem) clamp(1rem, 2vw, 1.75rem);
+}
+
+.sheet__group--saffron {
+  --tone: var(--color-saffron);
+}
+.sheet__group--sky {
+  --tone: var(--color-sky);
+}
+.sheet__group--lotus {
+  --tone: var(--color-lotus);
+}
+.sheet__group--mint {
+  --tone: color-mix(in oklch, var(--color-peacock-green) 55%, var(--color-paper));
+}
+.sheet__group--gold {
+  --tone: var(--color-gold);
+}
+.sheet__group--lilac {
+  --tone: var(--color-lilac);
+}
+
+.sheet__label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin-bottom: 0.5rem;
+  color: var(--color-crimson-deep);
+  font: 900 clamp(1.05rem, 1.25vw, 1.35rem) / 1 var(--font-condensed);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sheet__label span {
+  color: color-mix(in oklch, var(--sheet-ink) 60%, transparent);
+  font: 400 0.62em / 1 var(--font-mono);
+  letter-spacing: 0.1em;
+}
+.sheet__label::after {
+  content: '';
+  flex: 1;
+  align-self: center;
+  height: 1px;
+  background: var(--sheet-line);
+}
+
+/* ── The stickers: die-cut, white, a little crooked ──── */
+.sheet__stickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.4rem;
+}
+.decal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.42em 0.75em;
+  border-radius: 10px;
+  background: oklch(99.4% 0.004 90);
+  color: var(--sheet-ink);
+  font: 700 clamp(0.9rem, 1vw, 1.08rem) / 1 var(--font-condensed);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  rotate: var(--tilt, 0deg);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--color-ink) 10%, transparent),
+    0 2px 4px color-mix(in oklch, var(--color-ink) 14%, transparent);
+  transition:
+    rotate var(--dur-short) var(--ease-out),
+    translate var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out);
+}
+.decal__mark {
+  flex-shrink: 0;
+  width: 1.15em;
+  height: 1.15em;
+}
+/* an idea rather than a product: a coloured word sticker */
+.decal--word {
+  background: color-mix(in oklch, var(--tone) 42%, var(--color-paper));
+}
+/* rest on one and it starts to peel */
+@media (hover: hover) and (pointer: fine) {
+  .decal:hover {
+    rotate: 0deg;
+    translate: 0 -3px;
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--color-ink) 10%, transparent),
+      0 8px 14px color-mix(in oklch, var(--color-ink) 18%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .decal {
+    transition: none;
+  }
+}
+
+/* ── Wider sheets: two columns of groups ─────────────── */
+@media (min-width: 40rem) {
+  .sheet__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Wide: the title on the left, the sheet on the right, laid a little crooked ── */
+@media (min-width: 64rem) {
+  .stack__root {
+    grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr);
+    column-gap: calc(var(--gutter) * 1.2);
+    align-items: center;
+  }
+  .stack__title {
+    font-size: clamp(5rem, 8vw, 9rem);
+  }
+  .stack__sub {
+    font-size: clamp(1.6rem, 2.2vw, 2.6rem);
+  }
+  .sheet {
+    rotate: -0.8deg;
+  }
+}

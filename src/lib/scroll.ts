@@ -23,7 +23,8 @@ export function startSmoothScroll(): () => void {
 /**
  * Sticky drawers report their *stuck* position from getBoundingClientRect/offsetTop
  * once pinned, so the document position is rebuilt from the flow instead:
- * the parent's natural top plus the heights of every earlier sibling.
+ * the parent's natural top plus the space every earlier sibling takes, margins included (the navbar, docked on the
+ * cover's bottom edge, is pulled up by its own height and so takes none).
  */
 export function naturalTop(el: HTMLElement): number {
   let top = 0;
@@ -33,8 +34,10 @@ export function naturalTop(el: HTMLElement): number {
     if (!parent) break;
     for (const sib of Array.from(parent.children) as HTMLElement[]) {
       if (sib === node) break;
-      const pos = getComputedStyle(sib).position;
-      if (pos !== 'absolute' && pos !== 'fixed') top += sib.offsetHeight;
+      const cs = getComputedStyle(sib);
+      if (cs.position !== 'absolute' && cs.position !== 'fixed') {
+        top += sib.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+      }
     }
     node = parent;
   }

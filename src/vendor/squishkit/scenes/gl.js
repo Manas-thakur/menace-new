@@ -126,7 +126,7 @@ function uploadPalette(list) {
 export function drawGPU(name, { w, h, t, mx, my, levels = 6, dither = 1, sky = true, fade = [0, 0], palette = null, smooth = false, scroll = 0, poke = 0, orbit = [0, 0], look = 'pixel', dpr = 1 }, ctx, tw, th) {
   const p = program(name);
   if (!p) return false;
-  if (!smooth && LOOK_SHADERS[look] && drawLook(p, look, { w, h, t, mx, my, sky, fade, dpr }, ctx, tw, th)) return true;
+  if (!smooth && LOOK_SHADERS[look] && drawLook(p, look, { w, h, t, mx, my, sky, fade, dpr, scroll, orbit }, ctx, tw, th)) return true;
   if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); }
   gl.viewport(0, 0, w, h);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -172,7 +172,8 @@ function drawLook(p, look, o, ctx, tw, th) {
   gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.uniform2f(p.u.uRes, sw / k, sh / k); gl.uniform1f(p.u.uT, o.t); gl.uniform2f(p.u.uM, o.mx, o.my);
   gl.uniform1f(p.u.uLevels, 6); gl.uniform1f(p.u.uDither, 0); gl.uniform1f(p.u.uSky, 1); gl.uniform2f(p.u.uFade, 0, 0); gl.uniform1f(p.u.uPalN, 0);
-  gl.uniform1f(p.u.uSmooth, 0); gl.uniform1f(p.u.uS, 0); gl.uniform1f(p.u.uK, 0); gl.uniform2f(p.u.uO, 0, 0);
+  /* tensorman.me: the look pass passes scroll and orbit on too (the pond drifts and changes light with the page) */
+  gl.uniform1f(p.u.uSmooth, 0); gl.uniform1f(p.u.uS, o.scroll || 0); gl.uniform1f(p.u.uK, 0); gl.uniform2f(p.u.uO, o.orbit ? o.orbit[0] : 0, o.orbit ? o.orbit[1] : 0);
   gl.uniform1f(p.u.uPost, 2); gl.uniform2f(p.u.uJit, 0, 0); gl.uniform1f(p.u.uSub, k);
   /* the scene's sampler must not see the texture it is painting into */
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, palTex);

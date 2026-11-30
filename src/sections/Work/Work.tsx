@@ -1,103 +1,190 @@
-import { useRef } from 'react';
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { SectionProps } from '../../App';
 import { Drawer } from '../../components/primitives/Drawer';
-import { gsap, ScrollTrigger, SplitText, useGSAP } from '../../lib/gsap';
-import { drawerOf, onDrawerEnter } from '../../lib/enter';
-import { prefersReducedMotion } from '../../lib/motion';
-import { naturalTop, scrollToSection } from '../../lib/scroll';
-import { stages } from '../../data/profile';
-import { PosterWall } from './PosterWall';
-import { TourDates } from './TourDates';
+import { stages, type Stage } from '../../data/profile';
+import { deepCut } from '../../data/deep';
+import { discover } from '../../lib/deep';
+import { useReveal } from '../Hero/useReveal';
 import './Work.css';
 
-const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
-const say = (n: number) => WORDS[n] ?? String(n);
-const stageCount = say(stages.length);
-const zoneCount = say(new Set(stages.map((s) => s.zone)).size);
-
 /**
- * WORK — "On Tour". Studied from the reference's pronite drawer: an endless wall
- * of gig posters behind a huge outlined title, then the tour dates.
+ * WORK — Side A. Contact at the bottom of the page is Side B, a record; this is the other side: the tracklist, one
+ * track for every place he's worked, played in order from where it began (A1) to now. Pick a track and its sleeve
+ * turns up on the left (the place's own logo, the role, what was done) while the record slides out of it and spins.
+ * Studied from record-sleeve-and-tracklist layouts on Pinterest, not copied. It floats over the theme's scene like the
+ * rest: the sleeve is its own paper, the tracklist its own dark panel. Phones: the sleeve on top, the tracklist below.
+ * Deep cut 05 ("One step") is the stamp on A1's sleeve, where it began.
  */
-export function Work({ index }: SectionProps) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLOListElement>(null);
 
-  useGSAP(
-    () => {
-      const root = rootRef.current;
-      const drawer = drawerOf(root);
-      if (!root || !drawer || prefersReducedMotion()) return;
+/** oldest first: A1 is where it began, the last track is now */
+const TRACKS = [...stages].reverse();
+const NOW = stages[0].id;
+const FIRST = TRACKS[0].id;
+const STEP = deepCut('step');
+const TONES = ['saffron', 'sky', 'lotus', 'mint', 'gold', 'lilac', 'peach', 'crimson'] as const;
 
-      const title = root.querySelector<HTMLElement>('.work__title')!;
-      const lines = root.querySelectorAll('.work__line');
-      const cue = root.querySelector('.work__cue');
-      const wall = root.querySelector('.wall');
-      const split = SplitText.create(title, { type: 'chars' });
+const toneOf = (i: number) => TONES[i % TONES.length];
+const num = (i: number) => `A${i + 1}`;
 
-      // Letters rise out of a slot at the baseline; the clip lifts once they land.
-      gsap.set(title, { clipPath: 'inset(-40% -6% -6% -6%)' });
-      gsap.set(split.chars, { yPercent: 105 });
-      gsap.set(lines, { yPercent: 60, opacity: 0 });
-      gsap.set(cue, { y: 14, opacity: 0 });
-      gsap.set(wall, { opacity: 0, scale: 1.06 });
-
-      onDrawerEnter(drawer, () => {
-        gsap
-          .timeline({ defaults: { ease: 'expoOut' } })
-          .to(wall, { opacity: 1, scale: 1, duration: 1.35 }, 0)
-          .to(split.chars, { yPercent: 0, duration: 0.95, stagger: 0.035, ease: 'riot' }, 0.08)
-          .set(title, { clearProps: 'clipPath' })
-          .to(lines, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.08 }, 0.38)
-          .to(cue, { y: 0, opacity: 1, duration: 0.6 }, 0.7);
-      });
-
-      // The passes drop onto the rail, one by one, when the rail comes into view.
-      const list = listRef.current;
-      if (list) {
-        const passes = list.querySelectorAll('.pass-hang');
-        gsap.set(passes, { y: -90, opacity: 0 });
-        ScrollTrigger.create({
-          start: () => naturalTop(list) - window.innerHeight * 0.85,
-          end: 'max',
-          once: true,
-          invalidateOnRefresh: true,
-          onEnter: () => gsap.to(passes, { y: 0, opacity: 1, duration: 1.1, stagger: 0.08, ease: 'elastic.out(1, 0.55)' }),
-        });
-      }
-
-      return () => split.revert();
-    },
-    { scope: rootRef }
+/** the stamp on the first track's sleeve: rest on it, focus it or tap it, and the proverb turns up */
+function FirstStep() {
+  const r = useReveal(() => discover(STEP.id), { linger: 4200 });
+  const id = useId();
+  return (
+    <div className="sleeve__step" data-open={r.open || undefined} {...r.pointer}>
+      <button type="button" className="sleeve__stamp" aria-expanded={r.open} aria-controls={id} onClick={r.toggle}>
+        Where it began
+      </button>
+      <div className="sleeve__proverb" id={id} aria-hidden={!r.open}>
+        <div>
+          {STEP.lines.map((l, i) => (
+            <p key={i} lang={l.lang}>
+              {l.text}
+            </p>
+          ))}
+        </div>
+      </div>
+    </div>
   );
+}
+
+/** the place's own logo(s), or its initials when it has none */
+function Logo({ s }: { s: Stage }) {
+  if (s.logos?.length) {
+    return (
+      <span className="sleeve__logos">
+        {s.logos.map((l) => (
+          <img key={l.src} src={l.src} alt={l.alt} decoding="async" />
+        ))}
+      </span>
+    );
+  }
+  const initials = s.org
+    .split(/\s+/)
+    .filter((w) => /^[A-Za-z]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('');
+  return (
+    <span className="sleeve__initials" aria-hidden="true">
+      {initials}
+    </span>
+  );
+}
+
+export function Work({ index }: SectionProps) {
+  const [pick, setPick] = useState(TRACKS.length - 1);
+  const listRef = useRef<HTMLOListElement>(null);
+  const panelId = useId();
+  const s = TRACKS[pick];
+  const tone = toneOf(pick);
+
+  // up and down walk the tracklist, home and end jump to the first and last track
+  const onKey = (e: KeyboardEvent<HTMLOListElement>) => {
+    const last = TRACKS.length - 1;
+    const keys: Record<string, number> = { ArrowDown: Math.min(pick + 1, last), ArrowUp: Math.max(pick - 1, 0), Home: 0, End: last };
+    const to = keys[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    setPick(to);
+    listRef.current?.querySelectorAll<HTMLButtonElement>('.track')[to]?.focus();
+  };
 
   return (
     <Drawer id="work" index={index} label="Work" className="work">
-      <div ref={rootRef} className="work__root">
-        <div className="work__stage">
-          <PosterWall />
-          <div className="work__vignette" aria-hidden="true" />
+      <div className="work__root">
+        <header className="work__head">
+          <p className="work__kicker">Manas Thakur · Vol. 26 · Side A</p>
+          <h2 className="work__title">
+            Where I’ve <span>worked</span>
+          </h2>
+        </header>
 
-          <div className="work__headline">
-            <h2 className="work__title">On Tour</h2>
-            <p className="work__sub">
-              <span className="work__line">{stageCount} stages.</span>
-              <span className="work__line work__line--gold">{zoneCount} time zones.</span>
+        <div className="work__deck">
+          {/* the sleeve, with the record sliding out of it */}
+          <div className={`player player--${tone}`} id={panelId} aria-live="polite">
+            <div key={`disc-${s.id}`} className="player__disc" aria-hidden="true">
+              <div className="player__vinyl">
+                <span className="player__label">
+                  <span className="player__no">{num(pick)}</span>
+                  <span className="player__hole" />
+                  <span className="player__side">{s.year}</span>
+                </span>
+              </div>
+              <span className="player__sheen" />
+            </div>
+
+            <article key={`sleeve-${s.id}`} className="sleeve">
+              <div className="sleeve__top">
+                <span className="sleeve__badge">
+                  <Logo s={s} />
+                </span>
+                <span className="sleeve__no">
+                  {num(pick)}
+                  {s.id === NOW && <em>now playing</em>}
+                </span>
+              </div>
+              <p className="sleeve__when">{s.when}</p>
+              <h3 className="sleeve__role">{s.role}</h3>
+              <p className="sleeve__org">
+                {s.org}
+                {s.orgNote && <span> · {s.orgNote}</span>}
+              </p>
+              <p className="sleeve__where">
+                {s.city} · {s.mode}
+              </p>
+              {s.points[0] && <p className="sleeve__point">{s.points[0]}</p>}
+              {s.tags.length > 0 && (
+                <ul className="sleeve__tags" aria-label="Tools">
+                  {s.tags.slice(0, 4).map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              )}
+              {s.id === FIRST && <FirstStep />}
+            </article>
+          </div>
+
+          {/* the tracklist */}
+          <div className="tracklist">
+            <p className="tracklist__head" aria-hidden="true">
+              <span>Side A</span>
+              <span>{TRACKS.length} tracks · 2023 — now</span>
             </p>
-            <a
-              className="work__cue"
-              href="#tour-dates"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('tour-dates');
-              }}
-            >
-              See the dates <span aria-hidden="true">↓</span>
-            </a>
+            <ol ref={listRef} className="tracklist__list" aria-label="Places I’ve worked, oldest first" onKeyDown={onKey}>
+              {TRACKS.map((t, i) => {
+                const on = i === pick;
+                return (
+                  <li key={t.id}>
+                    <button
+                      type="button"
+                      className={`track track--${toneOf(i)}`}
+                      aria-pressed={on}
+                      aria-controls={panelId}
+                      tabIndex={on ? 0 : -1}
+                      onClick={() => setPick(i)}
+                    >
+                      <span className="track__no" aria-hidden="true">
+                        {on ? (
+                          <span className="track__eq">
+                            <i />
+                            <i />
+                            <i />
+                          </span>
+                        ) : (
+                          num(i)
+                        )}
+                      </span>
+                      <span className="track__role">{t.role}</span>
+                      <span className="track__org">{t.org}</span>
+                      <span className="track__year">{t.id === NOW ? 'now' : t.year}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </div>
-
-        <TourDates listRef={listRef} />
       </div>
     </Drawer>
   );

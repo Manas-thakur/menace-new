@@ -180,10 +180,15 @@ export class SquishScene extends Base {
       const r = this.getBoundingClientRect(), tx = clamp((pointer.x - r.left - r.width / 2) / (r.width / 2), -1, 1) * 2;
       this.m.x += (tx - this.m.x) * Math.min(1, dt * 3);
     }
-    if (still) return;
+    /* tensorman.me: the page can steer the scene's drift and orbit (this.driftTo, this.orbitTo); they ease there,
+       and while they're moving it draws a little more often, so the drift stays smooth */
+    let moving = false;
+    if (this.driftTo !== undefined) { const d = this.driftTo - (this.drift || 0); this.drift = (this.drift || 0) + d * Math.min(1, dt * 5); moving = Math.abs(d) > 1e-4; }
+    if (this.orbitTo) { this.orbit = this.orbit || [0, 0]; for (let i = 0; i < 2; i++) this.orbit[i] += (this.orbitTo[i] - this.orbit[i]) * Math.min(1, dt * 2); }
+    if (still) { if (moving) this.drawFrame(); return; }
     this.t += dt * attrNum(this, 'speed', 1);
     this.acc += dt;
-    if (this.acc < 1 / 20) return;
+    if (this.acc < (moving ? 1 / 40 : 1 / 20)) return;
     this.acc = 0;
     this.drawFrame();
   }
@@ -199,7 +204,7 @@ export class SquishScene extends Base {
         levels: attrNum(this, 'levels', 12), dither: clamp(attrNum(this, 'dither', .3), 0, 1), sky: this.getAttribute('sky') !== 'none',
         fade: [f === 'top' || f === 'both' ? 0.4 : 0, f === 'bottom' || f === 'both' ? 0.4 : 0],
         palette: pal ? pal.split(/[\s,]+/).filter(c => /^#[0-9a-f]{6}$/i.test(c)) : null,
-        look: this.lk, dpr: this.dpr
+        look: this.lk, dpr: this.dpr, scroll: this.drift || 0, orbit: this.orbit || [0, 0]
       }, this.ctx, this.cv.width, this.cv.height);
       if (ok) return;
     }

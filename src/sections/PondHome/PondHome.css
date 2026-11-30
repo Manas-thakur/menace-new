@@ -6,7 +6,6 @@
  * behind the card, since a backdrop filter over a moving canvas is redrawn every frame */
 
 .pondhome {
-  background: var(--color-teal-night);
   color: var(--color-ink);
 }
 
@@ -15,31 +14,21 @@
   height: 100svh;
   min-height: 36rem;
   overflow: clip;
-  background: var(--color-peacock);
 }
 
+/* the water you can touch: the pond itself shows through from behind the whole site (PondBackdrop) */
 .pondhome__water {
   position: absolute;
   inset: 0;
-  opacity: 0;
   cursor: pointer;
-  transition: opacity 700ms var(--ease-out);
-}
-.is-ready .pondhome__water {
-  opacity: 1;
-}
-.pondhome__water squish-scene {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
 }
 
 /* ── the note ── */
 .pondhome__note {
   position: absolute;
   left: var(--gutter);
-  bottom: clamp(2rem, 7svh, 4rem);
+  /* clear of the dock resting on the screen's bottom edge */
+  bottom: calc(var(--dock-h) + var(--dock-gap) + clamp(1.25rem, 4svh, 2.5rem));
   z-index: 2;
   display: grid;
   gap: var(--space-sm);
@@ -274,7 +263,8 @@
 .pondhome__credit {
   position: absolute;
   right: var(--gutter);
-  bottom: var(--space-sm);
+  /* just above the dock on the screen's bottom edge */
+  bottom: calc(var(--dock-h) + var(--dock-gap) + var(--space-2xs));
   z-index: 2;
   padding: 0.25em 0.6em;
   border-radius: 99px;
@@ -322,7 +312,7 @@
  * sticky note fit under the top of the screen */
 @media (max-height: 44rem) {
   .pondhome__note {
-    bottom: var(--space-md);
+    bottom: calc(var(--dock-h) + var(--dock-gap) + var(--space-sm));
     gap: var(--space-xs);
     padding-top: var(--space-lg);
   }
@@ -339,7 +329,7 @@
 
 @media (max-width: 47.99rem) {
   .pondhome__note {
-    bottom: var(--space-xl);
+    bottom: calc(var(--dock-h) + var(--dock-gap) + var(--space-lg));
     gap: var(--space-xs);
     rotate: -0.8deg;
   }
@@ -353,9 +343,6 @@
   }
   .pondhome__links {
     gap: var(--space-2xs) var(--space-sm);
-  }
-  .pondhome__credit {
-    bottom: var(--space-xs);
   }
 }
 

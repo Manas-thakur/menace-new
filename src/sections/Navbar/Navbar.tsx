@@ -10,8 +10,7 @@ const LINKS = [
   { id: 'press', label: 'Press' },
   { id: 'work', label: 'Work' },
   { id: 'projects', label: 'Projects' },
-  { id: 'numbers', label: 'Numbers' },
-  { id: 'community', label: 'Community' },
+  { id: 'stack', label: 'Stack' },
   { id: 'photos', label: 'Photos' },
   { id: 'contact', label: 'Contact' },
 ];
@@ -153,13 +152,15 @@ export function Navbar() {
 
   return (
     <header className="navbar">
-      <a className="navbar__brand" href="#top" onClick={go('top')} aria-label={`${profile.first} ${profile.last} — back to top`} inert={open}>
-        <span ref={turnRef} className="navbar__turn">
-          <VinylMark className="navbar__mark" />
+      <a className="navbar__brand" href="#top" onClick={go('top')} inert={open}>
+        {/* the monogram, on a little record label */}
+        <span className="navbar__badge" aria-hidden="true">
+          MT
         </span>
         <span className="navbar__name">
           {profile.first} {profile.last}
         </span>
+        <span className="visually-hidden"> — back to top</span>
       </a>
 
       <nav className="navbar__nav" aria-label="Sections" inert={open}>
@@ -200,7 +201,6 @@ export function Navbar() {
       </button>
 
       <div id="nav-sheet" ref={sheetRef} className="nav-sheet" role="dialog" aria-modal="true" aria-label="Menu" inert={!open}>
-        <div className="nav-sheet__mandala tx tx-mandala" aria-hidden="true" />
         <ul className="nav-sheet__list">
           {LINKS.map((l) => (
             <li key={l.id} className="nav-sheet__row">

@@ -1,136 +1,536 @@
-/* WORK — "On Tour". Indigo night, gig-poster wall, outlined cream title. */
+/* WORK — Side A: a record sleeve with the record sliding out of it on the left, the tracklist on the right. The
+ * Contact record is Side B; the same poster type and the same night panels as the navbar. Over the theme's scene:
+ * the sleeve is its own paper, the tracklist its own dark panel, so it reads on any scene. */
+
 .work {
-  --work-outline: var(--color-night);
-  background: var(--color-indigo-night);
-  color: var(--color-cream);
+  --ink: var(--color-ink);
+}
+.player--saffron,
+.track--saffron {
+  --tone: var(--color-saffron);
+}
+.player--sky,
+.track--sky {
+  --tone: var(--color-sky);
+}
+.player--lotus,
+.track--lotus {
+  --tone: var(--color-lotus);
+}
+.player--mint,
+.track--mint {
+  --tone: color-mix(in oklch, var(--color-peacock-green) 70%, var(--color-paper));
+}
+.player--gold,
+.track--gold {
+  --tone: var(--color-gold);
+}
+.player--lilac,
+.track--lilac {
+  --tone: var(--color-lilac);
+}
+.player--peach,
+.track--peach {
+  --tone: var(--color-chai-light);
+}
+.player--crimson,
+.track--crimson {
+  --tone: var(--color-signal);
 }
 
-/* ── Stage: one viewport of wall + headline ─────────────── */
-.work__stage {
-  position: relative;
-  isolation: isolate;
+.work__root {
+  --cover: clamp(17rem, min(30vw, calc(100svh - var(--nav-h) - 13rem)), 27rem);
   display: grid;
-  place-items: center;
+  align-content: center;
+  gap: clamp(1rem, 3svh, 2rem);
+  max-width: 84rem;
   min-height: 100svh;
-  padding: calc(var(--nav-h) + var(--space-lg)) var(--gutter) var(--space-xl);
-  overflow: clip;
+  margin-inline: auto;
+  padding: calc(var(--nav-h) + var(--space-md)) var(--gutter) var(--space-md);
 }
 
-/* Dims the wall where the headline sits and fades it into the night at both ends. */
-.work__vignette {
-  --pool: 46% 42%;
-  --dim: 38%;
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(to bottom, var(--color-indigo-night), transparent 22%),
-    linear-gradient(to top, var(--color-indigo-night), transparent 32%),
-    radial-gradient(
-      ellipse var(--pool) at 50% 57%,
-      color-mix(in oklch, var(--color-indigo-night) 96%, transparent) 30%,
-      transparent
-    ),
-    color-mix(in oklch, var(--color-indigo-night) var(--dim), transparent);
-}
-/* Narrow screens: the headline covers more of the wall, so the wall steps back further. */
-@media (max-width: 40rem) {
-  .work__vignette {
-    --pool: 78% 34%;
-    --dim: 56%;
-  }
-}
-
-.work__headline {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-md);
-  text-align: center;
-}
-
-/* Cream letters with a heavy ink outline and a hard drop, like a gig poster headline */
-.work__title {
-  font-family: var(--font-condensed);
-  font-weight: 900;
-  font-size: var(--text-mega);
-  line-height: 0.8;
-  letter-spacing: -0.012em;
-  text-transform: uppercase;
-  white-space: nowrap;
+/* ── the head: the same poster type as Contact's greeting ── */
+.work__kicker {
   color: var(--color-cream);
-  text-shadow:
-    0.022em 0 0 var(--work-outline),
-    -0.022em 0 0 var(--work-outline),
-    0 0.022em 0 var(--work-outline),
-    0 -0.022em 0 var(--work-outline),
-    0.016em 0.016em 0 var(--work-outline),
-    -0.016em -0.016em 0 var(--work-outline),
-    0.016em -0.016em 0 var(--work-outline),
-    -0.016em 0.016em 0 var(--work-outline),
-    0.045em 0.055em 0 var(--work-outline);
-}
-
-.work__sub {
-  display: grid;
-  justify-items: center;
-  font-family: var(--font-condensed);
-  font-weight: 900;
-  font-size: var(--text-xxl);
-  line-height: 0.92;
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
-}
-.work__line {
-  display: block;
-  color: var(--color-cream);
-  text-shadow:
-    0.03em 0 0 var(--work-outline),
-    -0.03em 0 0 var(--work-outline),
-    0 0.03em 0 var(--work-outline),
-    0 -0.03em 0 var(--work-outline),
-    0.022em 0.022em 0 var(--work-outline),
-    -0.022em -0.022em 0 var(--work-outline),
-    0.022em -0.022em 0 var(--work-outline),
-    -0.022em 0.022em 0 var(--work-outline),
-    0.05em 0.065em 0 var(--work-outline);
-}
-.work__line--gold {
-  color: var(--color-gold);
-}
-
-.work__cue {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  margin-top: var(--space-2xs);
-  padding: 0.7em 1.25em 0.62em;
-  border: 2px solid currentColor;
-  color: var(--color-cream);
-  background: color-mix(in oklch, var(--color-indigo-night) 55%, transparent);
-  font-family: var(--font-condensed);
-  font-weight: 700;
-  font-size: var(--text-sm);
+  font: 400 var(--text-xs) / 1 var(--font-mono);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  white-space: nowrap;
-  transition:
-    background-color var(--dur-short) var(--ease-out),
-    color var(--dur-short) var(--ease-out),
-    translate var(--dur-micro) var(--ease-out);
+  text-shadow:
+    0 0 0.4em color-mix(in oklch, var(--color-night) 85%, transparent),
+    0 0 0.15em var(--color-night);
 }
-@media (hover: hover) and (pointer: fine) {
-  .work__cue:hover {
-    background: var(--color-cream);
-    color: var(--color-indigo-night);
-  }
+.work__title {
+  margin-top: 0.35rem;
+  color: var(--color-cream);
+  font: 900 clamp(2.4rem, 5.2vw, 5rem) / 0.92 var(--font-condensed);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-shadow:
+    0.04em 0.04em 0 var(--color-crimson-deep),
+    0 0 0.35em color-mix(in oklch, var(--color-night) 80%, transparent),
+    0 0 0.12em var(--color-night);
 }
-.work__cue:active {
-  translate: 0 1px;
+.work__title span {
+  color: var(--color-saffron);
+  text-shadow:
+    0.04em 0.04em 0 var(--color-maroon-deep),
+    0 0 0.35em color-mix(in oklch, var(--color-night) 80%, transparent),
+    0 0 0.12em var(--color-night);
 }
 
-@media (max-width: 30rem) {
-  .work__title {
-    font-size: clamp(4rem, 26vw, 7rem);
+.work__deck {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  align-items: center;
+}
+
+/* ── the player: the sleeve, and the record half out of it ── */
+.player {
+  position: relative;
+  width: calc(var(--cover) * 1.56);
+  height: var(--cover);
+}
+.player__disc {
+  position: absolute;
+  top: 3%;
+  left: calc(var(--cover) * 0.62);
+  width: calc(var(--cover) * 0.94);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: drop-shadow(0 18px 22px color-mix(in oklch, var(--color-shadow) 80%, transparent));
+}
+.player__vinyl {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 34%, oklch(14% 0.006 60) 34.4% 35.6%, transparent 36%),
+    repeating-radial-gradient(circle, oklch(17% 0.006 60) 0 1.6px, oklch(21% 0.008 60) 1.6px 3.4px);
+  box-shadow: inset 0 0 0 3px oklch(12% 0.006 60);
+}
+.player__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 20deg,
+    transparent 0 8%,
+    oklch(100% 0 0 / 0.1) 13%,
+    transparent 19% 52%,
+    oklch(100% 0 0 / 0.08) 59%,
+    transparent 66%
+  );
+  pointer-events: none;
+}
+.player__label {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  place-items: center;
+  width: 33%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 4px color-mix(in oklch, var(--color-ink) 18%, transparent);
+}
+.player__no {
+  align-self: end;
+  font: 900 calc(var(--cover) * 0.075) / 1 var(--font-condensed);
+}
+.player__hole {
+  width: 0.55rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-night);
+}
+.player__side {
+  align-self: start;
+  font: 700 calc(var(--cover) * 0.04) / 1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .player__disc {
+    animation: disc-out 900ms var(--ease-out) both;
+  }
+  .player__vinyl {
+    animation: disc-spin 3.2s linear infinite;
+  }
+}
+/* every new track: the record slides back out of the sleeve */
+@keyframes disc-out {
+  from {
+    translate: -42% 0;
+    rotate: -90deg;
+  }
+}
+@keyframes disc-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* the sleeve: a square of paper, the cover a block of the track's colour */
+.sleeve {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: var(--cover);
+  height: var(--cover);
+  overflow: hidden;
+  padding: calc(var(--cover) * 0.065);
+  border-radius: 6px;
+  background: linear-gradient(160deg, color-mix(in oklch, var(--tone) 55%, var(--color-paper)) 0 30%, var(--color-paper) 30.2%);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 3px var(--color-night),
+    0 26px 34px -18px color-mix(in oklch, var(--color-shadow) 95%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sleeve {
+    animation: sleeve-in 420ms var(--ease-out) both;
+  }
+}
+@keyframes sleeve-in {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
+  }
+}
+.sleeve__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: auto;
+}
+.sleeve__badge {
+  display: grid;
+  place-items: center;
+  height: calc(var(--cover) * 0.22);
+  min-width: calc(var(--cover) * 0.22);
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  background: var(--color-sticker);
+  box-shadow: 0 0 0 3px var(--color-night);
+}
+.sleeve__logos {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.sleeve__logos img {
+  height: calc(var(--cover) * 0.11);
+  width: auto;
+  max-width: calc(var(--cover) * 0.3);
+  object-fit: contain;
+}
+.sleeve__initials {
+  font: 400 calc(var(--cover) * 0.075) / 1 var(--font-heavy);
+  letter-spacing: -0.02em;
+}
+.sleeve__no {
+  display: grid;
+  justify-items: end;
+  font: 900 calc(var(--cover) * 0.16) / 0.85 var(--font-condensed);
+  color: var(--color-night);
+}
+.sleeve__no em {
+  margin-top: 0.3rem;
+  padding: 0.2rem 0.5rem 0.25rem;
+  background: var(--color-auto-yellow);
+  font: 400 var(--text-sm) / 1 var(--font-hand);
+  font-style: normal;
+  rotate: 4deg;
+}
+.sleeve__when {
+  color: var(--color-crimson-deep);
+  font: 700 var(--text-xs) / 1.1 var(--font-condensed);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+.sleeve__role {
+  font: 900 clamp(1.3rem, calc(var(--cover) * 0.085), 2.1rem) / 0.95 var(--font-condensed);
+  text-transform: uppercase;
+}
+.sleeve__org {
+  font: 600 var(--text-md) / 1.2 var(--font-serif);
+}
+.sleeve__org span {
+  color: var(--color-ink-soft);
+  font-weight: 400;
+}
+.sleeve__where {
+  color: var(--color-ink-soft);
+  font: 400 var(--text-xs) / 1.3 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sleeve__point {
+  display: -webkit-box;
+  margin-top: 0.2rem;
+  overflow: hidden;
+  font: 400 var(--text-sm) / 1.4 var(--font-serif);
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.sleeve__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+.sleeve__tags li {
+  padding: 0.25em 0.6em 0.2em;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--tone) 40%, var(--color-paper));
+  font: 700 var(--text-xs) / 1 var(--font-condensed);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+/* the first step: a rubber stamp on A1's sleeve (deep cut 05) */
+.sleeve__step {
+  position: absolute;
+  right: calc(var(--cover) * 0.065);
+  bottom: calc(var(--cover) * 0.065);
+  display: grid;
+  justify-items: end;
+  gap: 0.3rem;
+  max-width: 60%;
+}
+.sleeve__stamp {
+  padding: 0.35rem 0.7rem 0.3rem;
+  border: 2.5px solid var(--color-crimson-deep);
+  border-radius: 6px;
+  background: var(--color-paper);
+  color: var(--color-crimson-deep);
+  font: 900 var(--text-xs) / 1 var(--font-condensed);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  rotate: -6deg;
+  cursor: help;
+}
+.sleeve__proverb {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ease-out);
+}
+.sleeve__step[data-open] .sleeve__proverb {
+  grid-template-rows: 1fr;
+}
+.sleeve__proverb > div {
+  display: grid;
+  gap: 0.2em;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 0.4rem;
+  border-radius: 6px;
+  background: var(--color-paper);
+  opacity: 0;
+  font: 400 var(--text-sm) / 1.3 var(--font-serif);
+  text-align: right;
+  transition: opacity 220ms var(--ease-out);
+}
+.sleeve__step[data-open] .sleeve__proverb > div {
+  opacity: 1;
+}
+.sleeve__proverb [lang='ko'] {
+  font-family: var(--font-hangul);
+}
+.sleeve__stamp:focus-visible {
+  outline: 3px solid var(--color-crimson);
+  outline-offset: 2px;
+}
+
+/* ── the tracklist: a night panel, like the navbar ── */
+.tracklist {
+  padding: clamp(0.8rem, 1.6vw, 1.2rem);
+  border: 1px solid color-mix(in oklch, var(--color-cream) 14%, transparent);
+  border-radius: 20px;
+  background: color-mix(in oklch, var(--color-night) 84%, transparent);
+  color: var(--color-cream);
+  box-shadow: var(--shadow-nav);
+}
+.tracklist__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+  padding: 0.2rem 0.75rem 0.7rem;
+  border-bottom: 1px dashed color-mix(in oklch, var(--color-cream) 22%, transparent);
+  color: color-mix(in oklch, var(--color-cream) 80%, transparent);
+  font: 400 var(--text-xs) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+.tracklist__head span:first-child {
+  color: var(--color-saffron);
+}
+.tracklist__list {
+  display: grid;
+  gap: 2px;
+}
+.track {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, auto) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  padding: clamp(0.45rem, 1.1svh, 0.7rem) 0.75rem;
+  border-radius: 12px;
+  color: var(--color-cream);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out);
+}
+.track__no {
+  color: color-mix(in oklch, var(--color-cream) 72%, transparent);
+  font: 400 var(--text-xs) / 1 var(--font-mono);
+  letter-spacing: 0.06em;
+}
+.track__role {
+  overflow: hidden;
+  font: 800 clamp(0.95rem, 1.35vw, 1.2rem) / 1.1 var(--font-condensed);
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.track__org {
+  overflow: hidden;
+  color: color-mix(in oklch, var(--color-cream) 78%, transparent);
+  font: 400 var(--text-sm) / 1.1 var(--font-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.track__year {
+  color: color-mix(in oklch, var(--color-cream) 78%, transparent);
+  font: 400 var(--text-xs) / 1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@media (hover: hover) and (pointer: fine) {
+  .track:hover {
+    background: color-mix(in oklch, var(--color-cream) 9%, transparent);
+  }
+}
+.track[aria-pressed='true'] {
+  background: var(--tone);
+  color: var(--ink);
+}
+.track[aria-pressed='true'] :is(.track__no, .track__org, .track__year) {
+  color: var(--ink);
+}
+.track:focus-visible {
+  outline: 3px solid var(--color-cream);
+  outline-offset: 2px;
+}
+
+/* the playing track's little equaliser */
+.track__eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.85rem;
+}
+.track__eq i {
+  width: 3px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: bottom;
+}
+.track__eq i:nth-child(2) {
+  scale: 1 0.6;
+}
+.track__eq i:nth-child(3) {
+  scale: 1 0.8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track__eq i {
+    animation: eq 900ms ease-in-out infinite alternate;
+  }
+  .track__eq i:nth-child(2) {
+    animation-delay: -300ms;
+  }
+  .track__eq i:nth-child(3) {
+    animation-delay: -600ms;
+  }
+}
+@keyframes eq {
+  from {
+    scale: 1 0.25;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
+/* ── tablets: the org drops under the role ── */
+@media (max-width: 64rem) {
+  .track {
+    grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+    row-gap: 0.15rem;
+  }
+  .track__org {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .track__year {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+/* ── phones: the sleeve on top, the record peeking out, the tracklist below ── */
+@media (max-width: 47.99rem) {
+  .work__root {
+    --cover: min(13.5rem, 54vw);
+    padding-top: calc(var(--nav-h) + var(--space-sm));
+    align-content: start;
+    gap: 1rem;
+  }
+  .work__deck {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1rem;
+  }
+  .player {
+    width: calc(var(--cover) * 1.5);
+  }
+  .player__disc {
+    left: calc(var(--cover) * 0.56);
+  }
+  .sleeve {
+    gap: 0.15rem;
+  }
+  .sleeve__point,
+  .sleeve__tags,
+  .sleeve__where {
+    display: none;
+  }
+  .tracklist {
+    width: 100%;
+    padding: 0.5rem;
+  }
+  .tracklist__head {
+    padding: 0.2rem 0.5rem 0.5rem;
+  }
+  .track {
+    padding: 0.4rem 0.5rem;
+    gap: 0 0.6rem;
+  }
+  .track__role {
+    font-size: 0.92rem;
+  }
+  .track__org {
+    font-size: var(--text-xs);
   }
 }

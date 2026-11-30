@@ -1,45 +1,40 @@
+/* Every section floats over the same pond (PondBackdrop, fixed behind the whole site): no backgrounds of
+ * their own, no stacking over each other, they simply scroll by over the water. (.drawer.drawer outranks a
+ * section's own `background`.) */
 .drawer {
-  position: sticky;
-  /* Viewport-height drawers pin at the top; taller ones pin by their bottom edge. */
-  top: min(0px, calc(100svh - var(--drawer-h, 100svh)));
+  position: relative;
   z-index: calc(var(--z-raised) + var(--i, 0));
-  min-height: 100svh;
-  box-shadow: var(--shadow-drawer);
   overflow: clip;
   isolation: isolate;
+}
+.drawer.drawer {
+  background: none;
 }
 
 .drawer__inner {
   position: relative;
   min-height: inherit;
-  transform-origin: 50% 0%;
 }
 
-/* Fully covered drawers sit invisibly under the next one — skip painting them. */
-.drawer[data-covered='true'] > .drawer__inner {
-  visibility: hidden;
+/* the sections' own backdrops, which would hide the pond: textures laid across a whole section, and the
+ * bands painted behind a heading (the art on top of them stays) */
+.drawer__inner > .tx,
+.about__bg,
+.press__mandala,
+.press__torn,
+.projects__ht,
+.photos__grain {
+  display: none;
 }
 
-/* Darkens as the next drawer slides over; driven by ScrollTrigger in App. */
+/* left from the stacked drawers; nothing darkens now */
 .drawer__shade {
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-overlay);
-  pointer-events: none;
-  background: var(--color-night);
-  opacity: 0;
+  display: none;
 }
 
 .drawer--unavailable {
   display: grid;
   place-items: center;
-  background: var(--color-night-2);
   color: var(--color-khaki);
   font: 600 var(--text-md) / 1 var(--font-mono);
-}
-
-/* In isolated previews (?only=…) there is no stack to slide over. */
-.is-preview .drawer {
-  position: relative;
-  top: auto;
 }

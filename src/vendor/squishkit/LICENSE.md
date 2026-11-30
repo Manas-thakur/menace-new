@@ -27,3 +27,5 @@ CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFT
 IN THE SOFTWARE.
 
 One scene is changed on purpose: the Lily pond's shader (`pond` in `scenes/shaders-nature.js`) is seen from 10% further up, and a pad with a lily has its notch on the far side from the flower, edged dark like the rim. Nothing else is changed. (The CPU fallback in `scenes/scenes-nature.js`, drawn only without WebGL, is left as it was.)
+
+Also changed for this site: the pond drifts as the page scrolls (uS) and its light goes from morning to golden to night with a moon and fireflies (uO), both set by the page; `scenes/index.js` lets a page steer a scene's drift and orbit (driftTo, orbitTo), and `scenes/gl.js` passes them on through the look pass.

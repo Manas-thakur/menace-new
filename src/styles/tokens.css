@@ -137,6 +137,9 @@
   --space-2xl: clamp(4rem, 8vw, 12rem);
   --gutter: clamp(1rem, 4vw, 6.5rem);
   --nav-h: clamp(3.5rem, 4.2vw, 5.25rem);
+  /* the navbar's own height, and its gap from the screen's edge: on the cover it rests on the bottom edge as a dock */
+  --dock-h: 3.6rem;
+  --dock-gap: 0.75rem;
 
   /* ── Radii & rules ───────────────────────────────────── */
   --radius-sm: 0.35rem;

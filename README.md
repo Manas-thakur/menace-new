@@ -32,15 +32,14 @@ All facts live in **`src/data/profile.ts`** — roles, projects, press clippings
 | # | Drawer | Idea | Signature motion |
 |---|---|---|---|
 | 0 | Cover — *Side A* | मानस is the mind, the same word as the lake Mānasarovar: so the home page is a pond. Squishkit's Lily pond, full bleed, in its doodle look, with one quiet plate: the name, the line, the way in | Koi glide under the pads, a frog sits, dragonflies hover; touch the water and Bashō's old pond surfaces |
-| — | Nav | Black slab; the record dial in the hero is a second, playful nav | Active section tracks scroll; circular-reveal menu on phones |
+| — | Desktop & dock | The cover is a desktop with the pond as its wallpaper: a menu bar across the top (monogram, menus, a live Delhi clock, wifi, battery), folder and file icons down the right that open the sections and the résumé, and a trash (in a row under a status bar on phones); on bigger screens a terminal that types out who he is and a now-playing window showing what he's listening to on Spotify (see Spotify below); and the navbar as its dock on the bottom edge | With a mouse, drag the icons and windows anywhere on the desktop (a drag isn't a click); the trash rattles and says it's empty; the dock scrolls up with the page and pins at the top as the navbar; circular-reveal menu on phones |
 | 1 | About | Laptop-lid sticker wall + "Think. Use tools. Finish the job." | Stickers slap on; draggable |
-| 2 | Press — *The Kulhad Times* | Newspaper clippings of wins and milestones | Clippings pop in, tape sticks; chai pours into a kulhad |
-| 3 | Work — *On Tour* | Gig-poster wall, then the tour dates as backstage passes: one laminated pass per stage on its own lanyard, colour-coded, with the full story on the back | Poster columns drift; passes drop onto the rail, sway, and turn over when chosen (click, arrow keys, or swipe the rail on phones) |
+| 2 | Press — *The Kulhad Times* | Real newspaper clippings of wins and milestones: yellowed newsprint with scissor-cut edges, the page's running head, a serif headline and deck, a dateline, and his own photos from his posts on X printed in halftone (in `public/press`), each linked back to its post | Clippings pop in, tape sticks; chai pours into a kulhad |
+| 3 | Work — *Side A* | One screen, the other side of Contact's record: a tracklist with a track for every place he's worked, A1 (where it began) to now, beside the selected track's sleeve: the place's own logo (in `public/logos`, from its official site; a lettered badge where there is none), the role, the dates and what was done | Pick a track (or walk the list with the arrow keys) and the record slides out of its sleeve and spins; A1's sleeve carries the "where it began" stamp (deep cut 05) |
 | 4 | Projects — *Tune in* | A vintage radio; each project is a station | Drag the tuning knob (or use arrows) to lock a station |
-| 5 | Numbers — *Departures* | Indian-railway split-flap board + live IST station clock | Flaps cascade into real figures |
-| 6 | Community | Commemorative postage stamp + the stack + a Delhi auto-rickshaw | The postmark thunks onto the stamp |
-| 7 | Photos — *Darkroom* | A 36-exposure roll of Manas's photographs, three ways: on the line, as a contact sheet under a loupe, and on a colour wheel | Prints fly between views; negatives turn positive under the loupe; brushing the line makes prints swing |
-| 8 | Contact — *Side B* | Greeting in नमस्ते / 안녕하세요 / Hello, live clocks | Record spins; greeting flips |
+| 5 | Stack — *Sticker sheet* | The tools he reaches for as a sheet of stickers taped over the scene, beside the title set like Projects': a die-cut sticker with its real mark for every tool with a brand (from Simple Icons, CC0; `node scripts/stack-logos.mjs` regenerates `src/data/stackLogos.ts`), a coloured word sticker for every idea, grouped under printed labels | The sheet is laid down and the stickers go on one by one; rest on one and it lifts |
+| 6 | Photos — *Darkroom* | A 36-exposure roll of Manas's photographs round a colour wheel: hue around it, saturation out from the grey centre | Spin the wheel; rest on a frame to preview it; open it in the viewer |
+| 7 | Contact — *Side B* | Greeting in नमस्ते / 안녕하세요 / Hello, live clocks | Record spins; greeting flips |
 
 ## The pond
 
@@ -48,7 +47,17 @@ All facts live in **`src/data/profile.ts`** — roles, projects, press clippings
 
 Rest on the name and it turns to मानस. Touch the water and Bashō's old pond surfaces (deep cut 02).
 
-Squishkit's scene code is vendored in `src/vendor/squishkit`, trimmed to what the pond needs (see `LICENSE.md` there). It loads after the first paint in its own chunk, and the pond holds still whenever the cover is covered by the next drawer, off screen, or the tab is hidden; with reduced motion it is a still picture.
+The pond isn't only the cover: it sits fixed behind the whole site, and every drawer floats over it with no background of its own. It drifts as the page scrolls (what floats on it moves past, slower than the page) and the day goes by down the page: morning on the cover, golden by the photographs, night at Side B, with the moon in the water and fireflies.
+
+Squishkit's scene code is vendored in `src/vendor/squishkit` (MIT; what is changed is listed in `LICENSE.md` there). It loads after the first paint in its own chunk and holds still while the tab is hidden; with reduced motion it doesn't drift.
+
+## Themes
+
+The world behind the site is a theme (`src/themes`): which Squishkit scene, in which look, whether it drifts and has a day, what the cover's note says and the poem its scene holds when touched (deep cut 02), and the navbar's mark. The pond (`src/themes/pond.tsx`) is the first. To add one, write a `Theme` (`src/themes/types.ts`) and list it in `THEMES` in `src/themes/index.tsx`; `?theme=<id>` wears it. The drawers don't change: they float over any scene.
+
+Past the cover, the scene softens behind a veil, a blur and a wash of the theme's colour, so the drawers read over it. The veil keeps looking at the scene and is only as strong as it needs to be: light over a dark pond or a night sky, stronger over snow or a bright meadow. The drawers' words are set in light inks for it.
+
+To see the drawers over any other scene, add `?scene=<name>` (`meadow`, `starry`, `snowy`, `lavender`, `sunset`, `bamboo`, `rainy`, `beach`, `autumn`, `storm`, `tulips`…). `npm run check:themes` (with `npm run dev` running) walks the whole site over a dozen scenes at a desktop and a phone size and fails on errors, sideways scroll, a scene that didn't draw, or any words that don't read: for every word on screen it finds what is really behind it (the component's own surface, or the scene's pixels under it with the veil over them) and measures the contrast, 4.5 : 1 or 3 : 1 for large text. Screenshots go to `shots/themes`.
 
 ## Saved cover: the pixel rooftop
 
@@ -73,7 +82,7 @@ The ticket's clock carries the same sky (☀ ◐ ☾), and screen readers are to
 
 ## Deep cuts
 
-*Side A is what I show. Side B is what I mean.* Nine messages are pressed into the record, each bound to an object already in the design and revealed by looking closely (hover and rest, focus, or tap):
+*Side A is what I show. Side B is what I mean.* Seven messages are pressed into the record, each bound to an object already in the design and revealed by looking closely (hover and rest, focus, or tap):
 
 | # | Cut | Where | What it says |
 |---|---|---|---|
@@ -81,11 +90,9 @@ The ticket's clock carries the same sky (☀ ◐ ☾), and screen readers are to
 | 02 | The old pond | the water on the cover (touch it) | Bashō: the old pond, a frog jumps in, the sound of the water |
 | 03 | Slowly | the kulhad in The Kulhad Times | Kabir: धीरे धीरे रे मना… |
 | 04 | The quiet frequency | the radio, at 108.0 (the end of the dial) | Bhagavad Gita 2.47 |
-| 05 | One step | the station clock on the departures board | Korean proverb 천 리 길도 한 걸음부터 |
-| 06 | With love | the back of the auto-rickshaw | देखो मगर प्यार से — truck-art's "look, but with love" |
-| 07 | Becoming | the edge of the film, under the loupe | Manas's own caption |
-| 08 | Dead wax | Side B's run-out groove | etched like a mastering engineer's signature |
-| 09 | Hidden track | Side B's centre hole | Manas's own caption, as the closing words |
+| 05 | One step | the stamp on track A1's sleeve in Work | Korean proverb 천 리 길도 한 걸음부터 |
+| 06 | Dead wax | Side B's run-out groove | etched like a mastering engineer's signature |
+| 07 | Hidden track | Side B's centre hole | Manas's own caption, as the closing words |
 
 The ticket on the cover is a punch card for them, like a Delhi bus ticket: each cut a visitor finds is punched clean through it, chad and all.
 
@@ -100,6 +107,18 @@ An alternative first page, kept whole in **`src/sections/Lake/`** and viewable a
 - `scene.ts` paints the sky, stars, moon and Kailash's south face on canvas from the design tokens; `water.ts` mirrors it row by row with perspective ripples (30 fps while it breathes, nothing once still or off-screen).
 - `Lake.tsx` lays the name, verse, plaque and margins over it; `Swan.tsx` and `Lotus.tsx` are the swan, lotus shore and lanterns; `verses.ts` holds its two messages.
 - To make it the first page again: render `LakeCover` in place of `Hero` in `App.tsx`, add its fonts (Cormorant Garamond, Tiro Devanagari Sanskrit) to `index.html`, and move its verses into `data/deep.ts` as cuts 01 and 02 (commit `9241aa3` has that exact setup, plus its social card).
+
+## Spotify: the desktop's now-playing widget
+
+The now-playing window on the cover shows what Manas is listening to on Spotify (the song on now, with its cover and live progress, or the last one played), each linked to Spotify. It comes from `api/now-playing.js`, a Vercel serverless function that keeps the keys on the server, and is cached for 30 seconds. Until the keys are set, and in `npm run dev` (which doesn't run Vercel functions; use `vercel dev` to), the widget shows Side A instead.
+
+To switch it on, once:
+
+1. Make an app at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) (any name), choose **Web API**, and add this Redirect URI exactly: `http://127.0.0.1:8888/callback`.
+2. In a terminal in this folder, with the app's Client ID and Client secret, run:
+   `$env:SPOTIFY_CLIENT_ID="…"; $env:SPOTIFY_CLIENT_SECRET="…"; node scripts/spotify-token.mjs`
+   Open the link it prints, allow it (it can only read what you're playing and played last), and it prints `SPOTIFY_REFRESH_TOKEN=…`.
+3. In Vercel → the project → Settings → Environment Variables, add `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN`, then redeploy.
 
 ## Structure
 
@@ -117,7 +136,7 @@ public/textures/           generated by scripts/textures.mjs
 
 ## Development helpers
 
-- `?only=<id>` renders one drawer in isolation (`about`, `press`, `work`, `projects`, `numbers`, `community`, `contact`, or `top` for the hero). `?only=kit` shows the primitives; `?only=lake` shows the saved lake cover (below).
+- `?only=<id>` renders one drawer in isolation (`about`, `press`, `work`, `projects`, `stack`, `photos`, `contact`, or `top` for the hero). `?only=kit` shows the primitives; `?only=lake` shows the saved lake cover (below).
 - `?nointro` skips the hero intro; `?sky=night` (or `dawn`, `day`, `dusk`) shows the window at another hour.
 - `node scripts/shot.mjs <url> <out.png> [--w 2560 --h 1249 --full --reduced --frames 6 --every 250 --early]` takes headless screenshots with the system Chrome.
 - `node scripts/tour.mjs <url> <dir> [--w 1440 --h 900 --reduced]` walks the real stacked page and captures every drawer pinned and every hand-off.

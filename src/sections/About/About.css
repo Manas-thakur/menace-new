@@ -561,3 +561,20 @@
     filter: url(#sticker-sm) var(--drop-sticker-lift);
   }
 }
+
+/* ── Over any scene ──────────────────────────────────────
+ * This section floats over the theme's scene (src/themes), behind its veil, instead of its own background, so its
+ * words are set in light inks that read on the veiled scene, bright or dark (npm run check:themes measures it). */
+.about {
+  --about-accent: var(--color-saffron);
+}
+.about__meta {
+  color: var(--color-mustard);
+}
+
+/* small words set straight on the scene get a soft dark halo, so a star or a bright pad behind them never takes them */
+.about__meta {
+  text-shadow:
+    0 0 0.4em color-mix(in oklch, var(--color-night) 85%, transparent),
+    0 0 0.15em var(--color-night);
+}
