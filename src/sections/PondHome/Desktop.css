@@ -43,29 +43,6 @@
 .menubar__app {
   font-weight: 800;
 }
-.menubar__menu {
-  color: color-mix(in oklch, var(--color-cream) 86%, transparent);
-}
-.menubar__icon {
-  width: 1.05rem;
-  height: 1.05rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.menubar__icon circle {
-  fill: currentColor;
-  stroke: none;
-}
-.menubar__icon--battery {
-  width: 1.55rem;
-  stroke-width: 1.6;
-}
-.menubar__charge {
-  fill: currentColor;
-  stroke: none;
-}
 .menubar__time {
   font-variant-numeric: tabular-nums;
 }
@@ -199,60 +176,11 @@
 @media (prefers-reduced-motion: reduce) {
   .desk-icons__list > li,
   .desk-window,
-  .desk-icon[data-said] .desk-icon__glyph,
   .nowplaying__disc,
   .nowplaying__bar i,
   .nowplaying__eq i {
     animation: none;
   }
-}
-
-/* the trash: open it and it rattles, and a bubble says it's empty */
-.desk-icon__bin {
-  fill: color-mix(in oklch, var(--color-sky) 55%, var(--color-paper));
-}
-.desk-icon__ribs {
-  fill: none;
-  stroke: color-mix(in oklch, var(--color-ink) 45%, transparent) !important;
-}
-.desk-icon__lid {
-  transform-origin: 46px 12px;
-  transition: rotate var(--dur-short) var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .desk-icon:hover .desk-icon__lid {
-    rotate: 12deg;
-  }
-}
-.desk-icon[data-said] .desk-icon__glyph {
-  animation: desk-rattle 0.45s var(--ease-out);
-}
-@keyframes desk-rattle {
-  20% {
-    rotate: -9deg;
-  }
-  45% {
-    rotate: 7deg;
-  }
-  70% {
-    rotate: -4deg;
-  }
-}
-.desk-icon__bubble:empty {
-  display: none;
-}
-.desk-icon__bubble {
-  position: absolute;
-  top: 0.4rem;
-  right: calc(100% + 0.3rem);
-  width: 11rem;
-  padding: 0.5em 0.7em;
-  border-radius: 10px 10px 2px 10px;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font: 400 0.95rem / 1.2 var(--font-hand);
-  box-shadow: 0 8px 16px color-mix(in oklch, var(--color-night) 40%, transparent);
-  animation: desk-icon-in 220ms var(--ease-out) both;
 }
 
 /* ── Windows: a night panel with three lights and a title on a bar to drag it by ── */
@@ -572,15 +500,6 @@
   .menubar__day,
   .menubar__time {
     display: none;
-  }
-  .menubar__right {
-    gap: 0.4rem;
-  }
-  .menubar__icon {
-    width: 1.1rem;
-  }
-  .menubar__icon--battery {
-    width: 1.6rem;
   }
 
   /* now playing: a widget, glass, across the top */

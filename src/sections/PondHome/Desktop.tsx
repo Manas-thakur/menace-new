@@ -42,8 +42,6 @@ const ICONS: Icon[] = [
   { label: 'Résumé.pdf', kind: 'pdf', to: profile.links.resume, external: true, app: { name: 'resume', label: 'Résumé', tile: 'oklch(26% 0.02 60)' } },
 ];
 
-const MENUS = ['File', 'Edit', 'View', 'Go', 'Window', 'Help'];
-
 /* ── Dragging ─────────────────────────────────────────── */
 
 /** whatever was picked up last sits on top of the rest */
@@ -152,22 +150,8 @@ export function MenuBar() {
       <div className="menubar__left">
         <span className="menubar__badge">MT</span>
         <span className="menubar__app">Manas</span>
-        {MENUS.map((m) => (
-          <span key={m} className="menubar__menu">
-            {m}
-          </span>
-        ))}
       </div>
       <div className="menubar__right">
-        <svg className="menubar__icon" viewBox="0 0 24 24" focusable="false">
-          <path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0" />
-          <circle cx="12" cy="19.2" r="1.3" />
-        </svg>
-        <svg className="menubar__icon menubar__icon--battery" viewBox="0 0 30 16" focusable="false">
-          <rect x="1" y="2" width="24" height="12" rx="3.5" />
-          <rect className="menubar__charge" x="3.5" y="4.5" width="17" height="7" rx="1.6" />
-          <path d="M27.5 6v4" />
-        </svg>
         <span className="menubar__day">{day}</span>
         <span className="menubar__time">{time}</span>
       </div>
@@ -177,24 +161,12 @@ export function MenuBar() {
 
 /* ── Icons ────────────────────────────────────────────── */
 
-function Glyph({ kind }: { kind: Icon['kind'] | 'trash' }) {
+function Glyph({ kind }: { kind: Icon['kind'] }) {
   if (kind === 'folder') {
     return (
       <svg className="desk-icon__glyph desk-icon__glyph--folder" viewBox="0 0 64 52" aria-hidden="true" focusable="false">
         <path className="desk-icon__back" d="M4 10a4 4 0 0 1 4-4h15l6 6h27a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" />
         <path className="desk-icon__front" d="M4 20a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" />
-      </svg>
-    );
-  }
-  if (kind === 'trash') {
-    return (
-      <svg className="desk-icon__glyph desk-icon__glyph--trash" viewBox="0 0 52 60" aria-hidden="true" focusable="false">
-        <path className="desk-icon__bin" d="M9 16h34l-3 38a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4Z" />
-        <path className="desk-icon__ribs" d="M19 24l1 26M26 24v26M33 24l-1 26" />
-        <g className="desk-icon__lid">
-          <rect className="desk-icon__bin" x="5" y="9" width="42" height="7" rx="2" />
-          <path className="desk-icon__bin" d="M20 9V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3" />
-        </g>
       </svg>
     );
   }
@@ -254,28 +226,6 @@ function DeskIcon({ icon, i }: { icon: Icon; i: number }) {
   );
 }
 
-/** the trash: empty, as it should be. Open it and it rattles and says so. */
-function Trash({ i }: { i: number }) {
-  const d = useDrag();
-  const [said, setSaid] = useState(false);
-  useEffect(() => {
-    if (!said) return;
-    const id = window.setTimeout(() => setSaid(false), 2600);
-    return () => window.clearTimeout(id);
-  }, [said]);
-  return (
-    <li className="desk-icons__trash" style={{ '--i': i, ...d.style } as CSSProperties} data-dragging={d.dragging || undefined}>
-      <button type="button" className="desk-icon" data-said={said || undefined} onClick={() => setSaid(true)} {...d.handlers}>
-        <Glyph kind="trash" />
-        <span className="desk-icon__label">Trash</span>
-      </button>
-      <p className="desk-icon__bubble" role="status">
-        {said ? 'Empty. Nothing shipped ends up here.' : ''}
-      </p>
-    </li>
-  );
-}
-
 export function DesktopIcons() {
   return (
     <nav className="desk-icons" aria-label="Desktop">
@@ -283,7 +233,6 @@ export function DesktopIcons() {
         {ICONS.map((icon, i) => (
           <DeskIcon key={icon.label} icon={icon} i={i} />
         ))}
-        <Trash i={ICONS.length} />
       </ul>
     </nav>
   );

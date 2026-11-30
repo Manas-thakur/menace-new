@@ -14,7 +14,6 @@ import { HiddenTrack } from './HiddenTrack';
 import { NotesButton } from './NotesButton';
 import { Greeting } from './Greeting';
 import { CopyEmail } from './CopyEmail';
-import { Clocks } from './Clocks';
 import './Contact.css';
 
 const LINKS: { label: string; note?: string; href: string; primary?: boolean }[] = [
@@ -146,7 +145,6 @@ export function Contact({ index }: SectionProps) {
               </li>
             ))}
           </ul>
-          <Clocks />
         </div>
 
         <HiddenTrack open={track} run={run} reduced={reduced} onClose={() => stop(true)} originRef={holeRef} />

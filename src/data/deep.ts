@@ -41,7 +41,7 @@ const pressed: DeepCut[] = [
     title: 'मानस',
     where: 'Side A · the name',
     hint: 'Linger on the name.',
-    lines: [{ text: 'मानस', lang: 'sa' }, { text: 'Sanskrit for the mind.' }, { text: 'He builds the other kind.' }],
+    lines: [{ text: 'मानस', lang: 'sa' }, { text: 'Sanskrit for the mind.' }, { text: 'I build the other kind.' }],
     source: 'Sanskrit mānasa, “of the mind” — the same word as the lake Mānasarovar.',
   },
   {
@@ -82,10 +82,10 @@ const pressed: DeepCut[] = [
     id: 'step',
     no: 5,
     title: 'One step',
-    where: 'Work · track A1',
+    where: 'Work · the first job',
     hint: 'Find where it all began.',
     lines: [{ text: '천 리 길도 한 걸음부터', lang: 'ko' }, { text: 'Even a thousand-li road begins with a single step.' }],
-    source: 'Korean proverb, stamped on the sleeve of track A1. Delhi to Daegu to Palo Alto was walked the same way.',
+    source: 'Korean proverb, stamped on the sleeve of my first job. Delhi to Daegu to Palo Alto was walked the same way.',
   },
   {
     id: 'deadwax',

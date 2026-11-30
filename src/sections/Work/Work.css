@@ -39,7 +39,8 @@
 }
 
 .work__root {
-  --cover: clamp(17rem, min(30vw, calc(100svh - var(--nav-h) - 13rem)), 27rem);
+  /* the sleeve leaves room under it for the job's notes */
+  --cover: clamp(16rem, min(26vw, calc(100svh - var(--nav-h) - 27rem)), 25rem);
   display: grid;
   align-content: center;
   gap: clamp(1rem, 3svh, 2rem);
@@ -547,5 +548,72 @@
   }
   .track__org {
     font-size: var(--text-xs);
+  }
+}
+
+/* ── the job's notes, under the record: where, every point, every tool ── */
+.work__side {
+  display: grid;
+  gap: clamp(0.8rem, 2svh, 1.2rem);
+  min-width: 0;
+}
+.work__notes {
+  display: grid;
+  gap: 0.55rem;
+  width: calc(var(--cover) * 1.56);
+  max-width: 100%;
+  padding: 0.9rem 1.05rem 1rem;
+  border: 1px solid color-mix(in oklch, var(--color-cream) 14%, transparent);
+  border-radius: 16px;
+  background: color-mix(in oklch, var(--color-night) 84%, transparent);
+  color: var(--color-cream);
+}
+.work__where {
+  color: color-mix(in oklch, var(--color-cream) 62%, transparent);
+  font: 400 var(--text-xs) / 1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.work__points {
+  display: grid;
+  gap: 0.4rem;
+  font: 400 0.95rem / 1.45 var(--font-serif);
+  color: color-mix(in oklch, var(--color-cream) 88%, transparent);
+}
+.work__points li {
+  position: relative;
+  padding-left: 1rem;
+}
+.work__points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.68em;
+  width: 0.45rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--tone, var(--color-saffron));
+}
+.work__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.work__tags li {
+  padding: 0.28em 0.65em 0.24em;
+  border: 1px solid color-mix(in oklch, var(--color-cream) 28%, transparent);
+  border-radius: var(--radius-pill);
+  font: 700 0.72rem / 1 var(--font-condensed);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in oklch, var(--color-cream) 88%, transparent);
+}
+@media (max-width: 47.99rem) {
+  .work__side {
+    justify-items: center;
+    width: 100%;
+  }
+  .work__notes {
+    width: 100%;
   }
 }

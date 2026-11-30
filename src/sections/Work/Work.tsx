@@ -1,11 +1,11 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
-import type { SectionProps } from '../../App';
-import { Drawer } from '../../components/primitives/Drawer';
-import { stages, type Stage } from '../../data/profile';
-import { deepCut } from '../../data/deep';
-import { discover } from '../../lib/deep';
-import { useReveal } from '../Hero/useReveal';
-import './Work.css';
+import { useId, useRef, useState, type KeyboardEvent } from "react";
+import type { SectionProps } from "../../App";
+import { Drawer } from "../../components/primitives/Drawer";
+import { stages, type Stage } from "../../data/profile";
+import { deepCut } from "../../data/deep";
+import { discover } from "../../lib/deep";
+import { useReveal } from "../Hero/useReveal";
+import "./Work.css";
 
 /**
  * WORK — Side A. Contact at the bottom of the page is Side B, a record; this is the other side: the tracklist, one
@@ -17,11 +17,22 @@ import './Work.css';
  */
 
 /** oldest first: A1 is where it began, the last track is now */
-const TRACKS = [...stages].reverse();
+/** newest first, as a résumé reads */
+const TRACKS = [...stages];
 const NOW = stages[0].id;
-const FIRST = TRACKS[0].id;
-const STEP = deepCut('step');
-const TONES = ['saffron', 'sky', 'lotus', 'mint', 'gold', 'lilac', 'peach', 'crimson'] as const;
+/** where it all began: the oldest job (its sleeve carries deep cut 05) */
+const FIRST = TRACKS[TRACKS.length - 1].id;
+const STEP = deepCut("step");
+const TONES = [
+  "saffron",
+  "sky",
+  "lotus",
+  "mint",
+  "gold",
+  "lilac",
+  "peach",
+  "crimson",
+] as const;
 
 const toneOf = (i: number) => TONES[i % TONES.length];
 const num = (i: number) => `A${i + 1}`;
@@ -31,8 +42,18 @@ function FirstStep() {
   const r = useReveal(() => discover(STEP.id), { linger: 4200 });
   const id = useId();
   return (
-    <div className="sleeve__step" data-open={r.open || undefined} {...r.pointer}>
-      <button type="button" className="sleeve__stamp" aria-expanded={r.open} aria-controls={id} onClick={r.toggle}>
+    <div
+      className="sleeve__step"
+      data-open={r.open || undefined}
+      {...r.pointer}
+    >
+      <button
+        type="button"
+        className="sleeve__stamp"
+        aria-expanded={r.open}
+        aria-controls={id}
+        onClick={r.toggle}
+      >
         Where it began
       </button>
       <div className="sleeve__proverb" id={id} aria-hidden={!r.open}>
@@ -64,7 +85,7 @@ function Logo({ s }: { s: Stage }) {
     .filter((w) => /^[A-Za-z]/.test(w))
     .slice(0, 2)
     .map((w) => w[0].toUpperCase())
-    .join('');
+    .join("");
   return (
     <span className="sleeve__initials" aria-hidden="true">
       {initials}
@@ -73,7 +94,7 @@ function Logo({ s }: { s: Stage }) {
 }
 
 export function Work({ index }: SectionProps) {
-  const [pick, setPick] = useState(TRACKS.length - 1);
+  const [pick, setPick] = useState(0);
   const listRef = useRef<HTMLOListElement>(null);
   const panelId = useId();
   const s = TRACKS[pick];
@@ -82,12 +103,17 @@ export function Work({ index }: SectionProps) {
   // up and down walk the tracklist, home and end jump to the first and last track
   const onKey = (e: KeyboardEvent<HTMLOListElement>) => {
     const last = TRACKS.length - 1;
-    const keys: Record<string, number> = { ArrowDown: Math.min(pick + 1, last), ArrowUp: Math.max(pick - 1, 0), Home: 0, End: last };
+    const keys: Record<string, number> = {
+      ArrowDown: Math.min(pick + 1, last),
+      ArrowUp: Math.max(pick - 1, 0),
+      Home: 0,
+      End: last,
+    };
     const to = keys[e.key];
     if (to === undefined) return;
     e.preventDefault();
     setPick(to);
-    listRef.current?.querySelectorAll<HTMLButtonElement>('.track')[to]?.focus();
+    listRef.current?.querySelectorAll<HTMLButtonElement>(".track")[to]?.focus();
   };
 
   return (
@@ -101,48 +127,71 @@ export function Work({ index }: SectionProps) {
         </header>
 
         <div className="work__deck">
-          {/* the sleeve, with the record sliding out of it */}
-          <div className={`player player--${tone}`} id={panelId} aria-live="polite">
-            <div key={`disc-${s.id}`} className="player__disc" aria-hidden="true">
-              <div className="player__vinyl loop">
-                <span className="player__label">
-                  <span className="player__no">{num(pick)}</span>
-                  <span className="player__hole" />
-                  <span className="player__side">{s.year}</span>
-                </span>
+          <div className="work__side">
+            {/* the sleeve, with the record sliding out of it */}
+            <div
+              className={`player player--${tone}`}
+              id={panelId}
+              aria-live="polite"
+            >
+              <div
+                key={`disc-${s.id}`}
+                className="player__disc"
+                aria-hidden="true"
+              >
+                <div className="player__vinyl loop">
+                  <span className="player__label">
+                    <span className="player__no">{num(pick)}</span>
+                    <span className="player__hole" />
+                    <span className="player__side">{s.year}</span>
+                  </span>
+                </div>
+                <span className="player__sheen" />
               </div>
-              <span className="player__sheen" />
+
+              <article key={`sleeve-${s.id}`} className="sleeve">
+                <div className="sleeve__top">
+                  <span className="sleeve__badge">
+                    <Logo s={s} />
+                  </span>
+                  <span className="sleeve__no">
+                    {num(pick)}
+                    {s.id === NOW && <em>now playing</em>}
+                  </span>
+                </div>
+                <p className="sleeve__when">{s.when}</p>
+                <h3 className="sleeve__role">{s.role}</h3>
+                <p className="sleeve__org">
+                  {s.org}
+                  {s.orgNote && <span> · {s.orgNote}</span>}
+                </p>
+                {s.id === FIRST && <FirstStep />}
+              </article>
             </div>
 
-            <article key={`sleeve-${s.id}`} className="sleeve">
-              <div className="sleeve__top">
-                <span className="sleeve__badge">
-                  <Logo s={s} />
-                </span>
-                <span className="sleeve__no">
-                  {num(pick)}
-                  {s.id === NOW && <em>now playing</em>}
-                </span>
-              </div>
-              <p className="sleeve__when">{s.when}</p>
-              <h3 className="sleeve__role">{s.role}</h3>
-              <p className="sleeve__org">
-                {s.org}
-                {s.orgNote && <span> · {s.orgNote}</span>}
-              </p>
-              <p className="sleeve__where">
+            {/* everything about the job, under the record: where, every point, every tool */}
+            <div
+              key={`notes-${s.id}`}
+              className={`work__notes player--${tone}`}
+            >
+              <p className="work__where">
                 {s.city} · {s.mode}
               </p>
-              {s.points[0] && <p className="sleeve__point">{s.points[0]}</p>}
+              {s.points.length > 0 && (
+                <ul className="work__points">
+                  {s.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              )}
               {s.tags.length > 0 && (
-                <ul className="sleeve__tags" aria-label="Tools">
-                  {s.tags.slice(0, 4).map((t) => (
+                <ul className="work__tags" aria-label="Tools">
+                  {s.tags.map((t) => (
                     <li key={t}>{t}</li>
                   ))}
                 </ul>
               )}
-              {s.id === FIRST && <FirstStep />}
-            </article>
+            </div>
           </div>
 
           {/* the tracklist */}
@@ -151,7 +200,12 @@ export function Work({ index }: SectionProps) {
               <span>Side A</span>
               <span>{TRACKS.length} tracks · 2023 — now</span>
             </p>
-            <ol ref={listRef} className="tracklist__list" aria-label="Places I’ve worked, oldest first" onKeyDown={onKey}>
+            <ol
+              ref={listRef}
+              className="tracklist__list"
+              aria-label="Places I’ve worked, newest first"
+              onKeyDown={onKey}
+            >
               {TRACKS.map((t, i) => {
                 const on = i === pick;
                 return (
@@ -177,7 +231,9 @@ export function Work({ index }: SectionProps) {
                       </span>
                       <span className="track__role">{t.role}</span>
                       <span className="track__org">{t.org}</span>
-                      <span className="track__year">{t.id === NOW ? 'now' : t.year}</span>
+                      <span className="track__year">
+                        {t.id === NOW ? "now" : t.year}
+                      </span>
                     </button>
                   </li>
                 );
