@@ -136,7 +136,7 @@ export function drawGPU(name, { w, h, t, mx, my, levels = 6, dither = 1, sky = t
   gl.uniform1f(p.u.uLevels, Math.max(2, Math.min(16, levels))); gl.uniform1f(p.u.uDither, dither);
   gl.uniform1f(p.u.uSky, sky ? 1 : 0); gl.uniform2f(p.u.uFade, fade[0], fade[1]);
   gl.uniform1f(p.u.uPalN, palette ? Math.min(32, palette.length) : 0);
-  gl.uniform1f(p.u.uSmooth, smooth ? 1 : 0); gl.uniform1f(p.u.uS, scroll); gl.uniform1f(p.u.uK, poke); gl.uniform2f(p.u.uO, orbit[0], orbit[1]);
+  gl.uniform1f(p.u.uSmooth, smooth ? 1 : 0); gl.uniform1f(p.u.uS, scroll); gl.uniform1f(p.u.uK, poke); gl.uniform3f(p.u.uO, orbit[0], orbit[1], orbit[2] || 0);
   gl.uniform1f(p.u.uPost, 0); gl.uniform2f(p.u.uJit, 0, 0); gl.uniform1f(p.u.uSub, 1);
   if (palette) { uploadPalette(palette); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, palTex); gl.uniform1i(p.u.uPal, 0); }
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -173,7 +173,7 @@ function drawLook(p, look, o, ctx, tw, th) {
   gl.uniform2f(p.u.uRes, sw / k, sh / k); gl.uniform1f(p.u.uT, o.t); gl.uniform2f(p.u.uM, o.mx, o.my);
   gl.uniform1f(p.u.uLevels, 6); gl.uniform1f(p.u.uDither, 0); gl.uniform1f(p.u.uSky, 1); gl.uniform2f(p.u.uFade, 0, 0); gl.uniform1f(p.u.uPalN, 0);
   /* tensorman.me: the look pass passes scroll and orbit on too (the pond drifts and changes light with the page) */
-  gl.uniform1f(p.u.uSmooth, 0); gl.uniform1f(p.u.uS, o.scroll || 0); gl.uniform1f(p.u.uK, 0); gl.uniform2f(p.u.uO, o.orbit ? o.orbit[0] : 0, o.orbit ? o.orbit[1] : 0);
+  gl.uniform1f(p.u.uSmooth, 0); gl.uniform1f(p.u.uS, o.scroll || 0); gl.uniform1f(p.u.uK, 0); gl.uniform3f(p.u.uO, o.orbit ? o.orbit[0] : 0, o.orbit ? o.orbit[1] : 0, o.orbit ? o.orbit[2] || 0 : 0);
   gl.uniform1f(p.u.uPost, 2); gl.uniform2f(p.u.uJit, 0, 0); gl.uniform1f(p.u.uSub, k);
   /* the scene's sampler must not see the texture it is painting into */
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, palTex);
@@ -281,7 +281,7 @@ export function drawPost(name, opts, ctx, tw, th, st) {
   gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.uniform2f(p.u.uRes, w, h); gl.uniform1f(p.u.uT, opts.t); gl.uniform2f(p.u.uM, opts.mx, opts.my);
   gl.uniform1f(p.u.uLevels, 6); gl.uniform1f(p.u.uDither, 1); gl.uniform1f(p.u.uSky, 1); gl.uniform2f(p.u.uFade, 0, 0); gl.uniform1f(p.u.uPalN, 0);
-  gl.uniform1f(p.u.uSmooth, 1); gl.uniform1f(p.u.uS, opts.scroll || 0); gl.uniform1f(p.u.uK, opts.poke || 0); gl.uniform2f(p.u.uO, opts.orbit[0], opts.orbit[1]);
+  gl.uniform1f(p.u.uSmooth, 1); gl.uniform1f(p.u.uS, opts.scroll || 0); gl.uniform1f(p.u.uK, opts.poke || 0); gl.uniform3f(p.u.uO, opts.orbit[0], opts.orbit[1], opts.orbit[2] || 0);
   gl.uniform1f(p.u.uPost, 1); gl.uniform1f(p.u.uSub, 1); gl.uniform2f(p.u.uJit, halton(st.frame % 16 + 1, 2) - .5, halton(st.frame % 16 + 1, 3) - .5);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   /* 2. into the history */

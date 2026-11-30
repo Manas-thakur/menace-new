@@ -189,7 +189,7 @@ export class SquishScene extends Base {
        and while they're moving it draws a little more often, so the drift stays smooth */
     let moving = false;
     if (this.driftTo !== undefined) { const d = this.driftTo - (this.drift || 0); this.drift = (this.drift || 0) + d * Math.min(1, dt * 5); moving = Math.abs(d) > 1e-4; }
-    if (this.orbitTo) { this.orbit = this.orbit || [0, 0]; for (let i = 0; i < 2; i++) this.orbit[i] += (this.orbitTo[i] - this.orbit[i]) * Math.min(1, dt * 2); }
+    if (this.orbitTo) { this.orbit = this.orbit || [0, 0, 0]; for (let i = 0; i < this.orbitTo.length; i++) { const d = (this.orbitTo[i] || 0) - (this.orbit[i] || 0); this.orbit[i] = (this.orbit[i] || 0) + d * Math.min(1, dt * 2); if (Math.abs(d) > 1e-3) moving = true; } }
     if (still) { if (moving) this.drawFrame(); return; }
     this.t += dt * attrNum(this, 'speed', 1);
     this.acc += dt;

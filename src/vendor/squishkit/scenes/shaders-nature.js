@@ -645,7 +645,9 @@ vec4 scene(vec2 uv) {
   float n = fbm3(dq * 2.5 + vec2(T * .02, 0.));
   vec3 col = mix(C(26, 82, 96), C(48, 126, 120), n);
   float c1 = noise(dq * 13. + vec2(T * .25, T * .1)), c2 = noise(dq * 14. - vec2(T * .2, -T * .15) + 5.);
-  col = mix(col, C(100, 180, 164), smoothstep(.06, .0, abs(c1 - c2)) * .28);
+  /* tensorman.me: the shimmer lines (caustics), kept to glow in the dark (uO.z) */
+  float caus = smoothstep(.06, .0, abs(c1 - c2)), causHalo = smoothstep(.2, .0, abs(c1 - c2));
+  col = mix(col, C(100, 180, 164), caus * .28);
   col = mix(col, C(170, 214, 214), smoothstep(.55, .8, fbm3(dq * 1.2 + vec2(T * .01, 3.))) * .22);
   /* koi gliding under the surface, each with a shadow on the bottom */
   for (int i = 0; i < 4; i++) {
@@ -670,10 +672,13 @@ vec4 scene(vec2 uv) {
     }
   }
   /* rings spreading where something touched the water */
+  float ring = 0.;
   for (int i = 0; i < 3; i++) {
     float fi = float(i), tt = T * .18 + fi / 3., k = fract(tt), id = floor(tt);
     vec2 c = vec2(hash(vec2(id, fi)) * A, hash(vec2(fi, id + 3.)));
-    if (abs(length(wq - c) - k * .12) < P * .7) col = mix(col, C(190, 236, 226), (1. - k) * .6);
+    float rd = abs(length(wq - c) - k * .12);
+    if (rd < P * .7) col = mix(col, C(190, 236, 226), (1. - k) * .6);
+    ring = max(ring, (1. - k) * smoothstep(P * 5., P * .5, rd));
   }
   /* the lily pads, a water lily on some */
   for (int i = 0; i < 7; i++) {
@@ -770,9 +775,12 @@ vec4 scene(vec2 uv) {
   }
   /* tensorman.me: the light changes as the page goes on (uO, set by the page): golden toward evening (x),
    * then night (y), with the moon in the water and fireflies over it */
-  float dusk = uO.x, night = uO.y;
+  /* tensorman.me: dark mode (uO.z) is the night, deeper, with the water's shimmer lines and the rings glowing */
+  float dark = uO.z;
+  float dusk = uO.x, night = max(uO.y, dark);
   col = mix(col, col * vec3(1.16, .9, .74) + vec3(.07, .025, 0.), dusk * (1. - night) * .8);
   col = mix(col, col * vec3(.3, .38, .66), night * .82);
+  col = mix(col, col * vec3(.6, .72, .88), dark * .45);
   if (night > 0.) {
     vec2 mp = vec2(A * .74, .8);
     float md = length((q - mp) * vec2(1., 1.7)) + .012 * sin(q.y * 70. + T * 2.) * sat(.12 - abs(q.y - mp.y)) * 8.;
@@ -784,6 +792,13 @@ vec4 scene(vec2 uv) {
       float d = length(q - fp2);
       col += C(226, 255, 150) * night * glow * (smoothstep(.009, .004, d) + .3 * exp(-d * 50.));
     }
+  }
+  if (dark > 0.) {
+    /* the shimmer lines glow and slowly breathe, each stretch in its own time; a soft halo round them; the rings
+       light up as they spread. Only on open water (sky), never over a pad, the frog or the stones. */
+    float breathe = .55 + .45 * sin(T * .7 + n * 9.);
+    col += C(120, 228, 214) * sky * dark * (caus * caus * .28 * breathe + causHalo * .032);
+    col += C(170, 240, 232) * sky * dark * ring * .22;
   }
   return vec4(col, sky);
 }`,

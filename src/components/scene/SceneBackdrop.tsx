@@ -1,4 +1,5 @@
 import { SECTIONS_CHANGED } from '../../lib/sections';
+import { getMode, onMode } from '../../lib/mode';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { prefersReducedMotion } from '../../lib/motion';
 import { theme } from '../../themes';
@@ -22,7 +23,7 @@ const ease = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-type Scene = HTMLElement & { driftTo?: number; orbitTo?: [number, number] };
+type Scene = HTMLElement & { driftTo?: number; orbitTo?: [number, number, number] };
 
 /** how bright, at most, the veiled scene may get behind light words (relative luminance: cream reads at 8 : 1, a small pale label at 4.5) */
 const VEIL_TARGET = 0.075;
@@ -49,6 +50,7 @@ export function SceneBackdrop() {
     let scene: Scene | null = null;
     let raf = 0;
     let ro: ResizeObserver | null = null;
+    let stopMode = () => {};
     const { name, look, drift, dayCycle } = theme.scene;
     const sync = () => scene?.toggleAttribute('still', document.hidden);
 
@@ -71,11 +73,10 @@ export function SceneBackdrop() {
       // the veil: none over the cover, all of it once the sections begin
       hostRef.current?.style.setProperty('--veil', ease(vh * 0.08, vh * 0.55, y).toFixed(3));
       if (drift && !prefersReducedMotion()) scene.driftTo = (y / vh) * DRIFT;
-      if (dayCycle) {
-        const golden = ease(tops.photos - vh * 1.5, tops.photos, y);
-        const night = ease(tops.contact - vh * 1.3, tops.contact - vh * 0.2, y);
-        scene.orbitTo = [golden, night];
-      }
+      // the light: golden toward evening and night by Contact (a theme with a day cycle), and dark mode on top
+      const golden = dayCycle ? ease(tops.photos - vh * 1.5, tops.photos, y) : 0;
+      const night = dayCycle ? ease(tops.contact - vh * 1.3, tops.contact - vh * 0.2, y) : 0;
+      scene.orbitTo = [golden, night, getMode() === 'dark' ? 1 : 0];
     };
     let scrolledAt = 0;
     const onScroll = () => {
@@ -129,6 +130,8 @@ export function SceneBackdrop() {
       window.addEventListener('resize', onLayout, { passive: true });
       // the sections are built as the visitor scrolls near them: measure again as each arrives
       window.addEventListener(SECTIONS_CHANGED, onLayout);
+      // light ↔ dark: the pond eases over to the new light
+      stopMode = onMode(follow);
       // the sections arrive one by one and change the page's length: measure again whenever it does
       ro = new ResizeObserver(onLayout);
       ro.observe(document.body);
@@ -150,6 +153,7 @@ export function SceneBackdrop() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onLayout);
       window.removeEventListener(SECTIONS_CHANGED, onLayout);
+      stopMode();
       scene?.remove();
     };
   }, []);

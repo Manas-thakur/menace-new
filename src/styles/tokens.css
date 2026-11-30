@@ -205,3 +205,13 @@
     --dock-hint: 4.1rem;
   }
 }
+
+/* ── Dark mode (lib/mode.ts): the pond goes to night with its shimmer lines glowing (the pond shader), and the
+ * papers dim so nothing glares against it ── */
+:root[data-mode='dark'] {
+  --color-paper: oklch(86% 0.02 84);
+  --color-paper-2: oklch(82% 0.028 86);
+  --color-paper-3: oklch(77% 0.045 85);
+  --color-peacock: oklch(22% 0.04 220);
+  color-scheme: dark;
+}

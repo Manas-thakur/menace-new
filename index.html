@@ -36,6 +36,12 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&text=PSacejkorst&display=swap" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&text=%20%E0%A4%80%E0%A4%82%E0%A4%86%E0%A4%8B%E0%A4%8F%E0%A4%95%E0%A4%97%E0%A4%98%E0%A4%9A%E0%A4%9B%E0%A4%A0%E0%A4%A1%E0%A4%A3%E0%A4%A4%E0%A4%A6%E0%A4%A7%E0%A4%A8%E0%A4%AB%E0%A4%AC%E0%A4%AD%E0%A4%AE%E0%A4%AF%E0%A4%B0%E0%A4%B2%E0%A4%B5%E0%A4%B7%E0%A4%B8%E0%A4%B9%E0%A4%BC%E0%A4%BE%E0%A4%BF%E0%A5%80%E0%A5%81%E0%A5%87%E0%A5%89%E0%A5%8B%E0%A5%8C%E0%A5%8D%E0%A5%A4%E0%A5%A5%E0%A5%BF&display=swap" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%20%E1%84%80%E1%87%BF%EA%B0%80%EA%B1%B8%EA%B5%AC%EA%B8%B8%EB%85%95%EB%8C%80%EB%8F%84%EB%A6%AC%EB%B6%80%EC%84%B8%EC%95%88%EC%9A%94%EC%9D%8C%EC%B2%9C%ED%84%B0%ED%95%98%ED%95%9C%ED%9E%AF&display=swap" />
+    <!-- light or dark, as the visitor last chose (lib/mode.ts), set before the first paint -->
+    <script>
+      try {
+        if (localStorage.getItem('tensorman:mode') === 'dark') document.documentElement.dataset.mode = 'dark';
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

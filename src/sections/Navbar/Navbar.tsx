@@ -4,6 +4,7 @@ import { prefersReducedMotion } from '../../lib/motion';
 import { lockScroll, naturalTop, scrollToSection } from '../../lib/scroll';
 import { profile } from '../../data/profile';
 import { openResume } from '../../lib/resume';
+import { toggleMode, useMode } from '../../lib/mode';
 import { DockIcon } from './DockIcons';
 import './Navbar.css';
 
@@ -37,6 +38,7 @@ export function VinylMark({ className = '' }: { className?: string }) {
 export function Navbar() {
   const [active, setActive] = useState<string>('');
   const [open, setOpen] = useState(false);
+  const mode = useMode();
   const sheetRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const turnRef = useRef<HTMLSpanElement>(null);
@@ -321,6 +323,27 @@ export function Navbar() {
       </nav>
 
       {/* in the dock: a divider, then the résumé as a document, the way a dock keeps its trash apart */}
+      {/* light ↔ dark: in the dock, the bar and the phone's pill */}
+      <button
+        type="button"
+        className="navbar__mode"
+        aria-pressed={mode === 'dark'}
+        aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={mode === 'dark' ? 'Light mode' : 'Dark mode'}
+        onClick={toggleMode}
+        inert={open}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          {mode === 'dark' ? (
+            <>
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
+            </>
+          ) : (
+            <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" />
+          )}
+        </svg>
+      </button>
       <span className="navbar__divider" aria-hidden="true" />
       <a className="navbar__cta" href={profile.links.resume} target="_blank" rel="noreferrer" inert={open} onClick={(e) => openResume(e)}>
         <span className="navbar__slot" aria-hidden="true">

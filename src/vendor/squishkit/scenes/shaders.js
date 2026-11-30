@@ -20,7 +20,7 @@ precision mediump float;
 #endif
 uniform vec2 uRes; uniform float uT; uniform vec2 uM;
 uniform float uLevels, uDither, uSky, uPalN; uniform vec2 uFade; uniform sampler2D uPal;
-uniform float uSmooth, uS, uK; uniform vec2 uO;
+uniform float uSmooth, uS, uK; uniform vec3 uO;
 uniform float uPost, uSub; uniform vec2 uJit;
 float gT;
 vec2 F; float A; float T; vec2 M;
