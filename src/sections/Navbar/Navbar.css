@@ -21,12 +21,19 @@
   height: var(--bar-h);
   margin: calc(-1 * (var(--dock-h) + var(--dock-gap))) auto calc(var(--dock-gap) + var(--dock-h) - var(--bar-h));
   padding: 0.35rem calc(0.4rem + 0.35rem * var(--dock));
-  border: 1px solid color-mix(in oklch, var(--color-cream) calc(14% + 12% * var(--dock)), transparent);
+  border: 1px solid color-mix(in oklch, var(--color-cream) calc(14% + 20% * var(--dock)), transparent);
   border-radius: calc(1.5rem + 0.3rem * var(--morph));
-  background: color-mix(in oklch, var(--color-night) calc(66% + 26% * var(--morph)), transparent);
+  /* as the dock, frosted glass (a pale wash over the blurred cover); as the navbar, the night pill */
+  background: color-mix(
+    in oklch,
+    color-mix(in oklch, var(--color-night) 92%, transparent) calc(var(--morph) * 100%),
+    oklch(100% 0 0 / 0.16)
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
   color: var(--nav-ink);
   box-shadow:
-    0 1px 0 color-mix(in oklch, var(--color-sheen) 8%, transparent) inset,
+    0 1px 0 color-mix(in oklch, var(--color-sheen) calc(8% + 30% * var(--dock)), transparent) inset,
     0 18px 36px -18px color-mix(in oklch, var(--color-shadow) 90%, transparent);
   font-family: var(--font-condensed);
 }
@@ -139,7 +146,12 @@
   place-items: center;
   width: calc(var(--wn) * 1px);
   height: calc(3rem + (2.2rem - 3rem) * var(--morph));
+  margin-inline: calc(var(--mag, 0) * 0.8rem);
   padding: 0;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out),
+    margin 140ms var(--ease-out);
 }
 .navbar__link.is-active {
   /* the saffron tab only comes up in the second half, once the tile has gone */
@@ -164,22 +176,29 @@
   inset: 0;
   display: grid;
   place-items: center;
-  border-radius: 0.85rem;
+  /* an app icon: a squircle, lit from above, with a glass sheen over its top half */
+  border-radius: 23%;
   background:
-    radial-gradient(120% 70% at 50% 0%, oklch(100% 0 0 / 0.5), transparent 62%),
-    linear-gradient(180deg, var(--tile), color-mix(in oklch, var(--tile) 80%, oklch(20% 0.02 60)));
+    linear-gradient(180deg, oklch(100% 0 0 / 0.38), oklch(100% 0 0 / 0.08) 48%, transparent 50%),
+    linear-gradient(180deg, color-mix(in oklch, var(--tile) 82%, white), var(--tile) 55%, color-mix(in oklch, var(--tile) 78%, black));
   color: var(--tile-ink, var(--color-ink));
   box-shadow:
-    inset 0 1px 0 oklch(100% 0 0 / 0.55),
-    inset 0 -3px 5px oklch(0% 0 0 / 0.16),
-    0 0 0 1px oklch(0% 0 0 / 0.25),
-    0 6px 10px -2px oklch(0% 0 0 / 0.45);
+    inset 0 1px 0 oklch(100% 0 0 / 0.6),
+    inset 0 -1px 0 oklch(0% 0 0 / 0.18),
+    0 1px 2px oklch(0% 0 0 / 0.3),
+    0 8px 14px -6px oklch(0% 0 0 / 0.55);
   opacity: clamp(0, 1 - var(--morph) * 2, 1);
-  scale: calc(1 - 0.45 * min(1, var(--morph) * 2));
-  transform-origin: 50% 50%;
+  /* shrinks away into the navbar; grows (and rises) in the dock's magnify wave, --mag */
+  scale: calc((1 - 0.45 * min(1, var(--morph) * 2)) * (1 + 0.55 * var(--mag, 0)));
+  translate: 0 calc(var(--mag, 0) * -0.85rem);
+  transform-origin: 50% 100%;
   transition:
-    scale 180ms var(--ease-out),
-    translate 180ms var(--ease-out);
+    scale 140ms var(--ease-out),
+    translate 140ms var(--ease-out);
+}
+/* the icons stand on the glass: a faint reflection under each, only while it's the dock */
+.navbar[data-docked] .navbar__tile {
+  -webkit-box-reflect: below 2px linear-gradient(transparent 78%, oklch(100% 0 0 / 0.22));
 }
 .navbar__tile svg {
   width: 1.65rem;
@@ -199,7 +218,8 @@
 }
 .navbar__tip {
   position: absolute;
-  bottom: calc(100% + 1.25rem);
+  /* clears its tile, however much the wave has grown it */
+  bottom: calc(100% + 0.9rem + var(--mag, 0) * 2.4rem);
   left: 50%;
   padding: 0.3em 0.65em 0.32em;
   border-radius: 6px;
@@ -233,17 +253,11 @@
   translate: -50% 0;
   pointer-events: none;
 }
+/* a key focus magnifies just the one tile (the pointer's wave is set from Navbar.tsx) */
+.navbar[data-docked] :is(.navbar__link, .navbar__cta):focus-visible .navbar__slot {
+  --mag: 1;
+}
 @media (hover: hover) and (pointer: fine) {
-  .navbar[data-docked] :is(.navbar__link, .navbar__cta):hover .navbar__tile,
-  .navbar[data-docked] :is(.navbar__link, .navbar__cta):focus-visible .navbar__tile {
-    scale: 1.38;
-    translate: 0 -0.7rem;
-  }
-  .navbar[data-docked] li:has(+ li > .navbar__link:hover) .navbar__tile,
-  .navbar[data-docked] li:has(> .navbar__link:hover) + li .navbar__tile {
-    scale: 1.14;
-    translate: 0 -0.25rem;
-  }
   .navbar[data-docked] :is(.navbar__link, .navbar__cta):hover .navbar__tip,
   .navbar[data-docked] :is(.navbar__link, .navbar__cta):focus-visible .navbar__tip {
     opacity: 1;
@@ -444,6 +458,11 @@
   }
   .navbar__cta {
     --wn: calc(var(--twn, 56) + (var(--lwn, 110) - var(--twn, 56)) * var(--morph));
+    margin-inline: calc(var(--mag, 0) * 0.8rem);
+    transition:
+      background-color var(--dur-short) var(--ease-out),
+      color var(--dur-short) var(--ease-out),
+      margin 140ms var(--ease-out);
     position: relative;
     display: grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -465,7 +484,7 @@
   color: var(--color-saffron);
   box-shadow:
     inset 0 0 0 1.5px var(--color-saffron),
-    inset 0 1px 0 oklch(100% 0 0 / 0.25),
-    0 0 0 1px oklch(0% 0 0 / 0.25),
-    0 6px 10px -2px oklch(0% 0 0 / 0.45);
+    inset 0 1px 0 oklch(100% 0 0 / 0.3),
+    0 1px 2px oklch(0% 0 0 / 0.3),
+    0 8px 14px -6px oklch(0% 0 0 / 0.55);
 }

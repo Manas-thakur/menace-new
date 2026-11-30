@@ -159,6 +159,62 @@ export function Navbar() {
     };
   }, []);
 
+  // The dock's magnify wave, as on a Mac: while it's fully a dock, the tile under the pointer grows most and its
+  // neighbours less the further they are, each by how close the pointer is to where it sits at rest (measured as the
+  // pointer comes in), and the tiles spread apart as they grow. Only for a mouse, and not with reduced motion; a key
+  // focus magnifies the one tile in CSS.
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar || prefersReducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const RANGE = 2.6; // tiles either side the wave reaches
+    let items: { el: HTMLElement; x: number }[] = [];
+    let tile = 48;
+    let frame = 0;
+    let px = 0;
+    const measure = () => {
+      items = [...bar.querySelectorAll<HTMLElement>('.navbar__link, .navbar__cta')].map((el) => {
+        const r = el.querySelector('.navbar__slot')?.getBoundingClientRect() ?? el.getBoundingClientRect();
+        tile = r.width || tile;
+        return { el, x: r.left + r.width / 2 };
+      });
+    };
+    const rest = () => items.forEach(({ el }) => el.style.removeProperty('--mag'));
+    const wave = () => {
+      frame = 0;
+      if (!('docked' in bar.dataset)) return rest();
+      for (const { el, x } of items) {
+        const d = Math.abs(px - x) / (tile * RANGE);
+        const mag = d >= 1 ? 0 : (Math.cos(d * Math.PI) + 1) / 2;
+        el.style.setProperty('--mag', mag.toFixed(3));
+      }
+    };
+    const onEnter = () => {
+      rest();
+      measure();
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      if (!items.length) measure();
+      px = e.clientX;
+      if (!frame) frame = requestAnimationFrame(wave);
+    };
+    const onLeave = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      rest();
+      items = [];
+    };
+    bar.addEventListener('pointerenter', onEnter);
+    bar.addEventListener('pointermove', onMove);
+    bar.addEventListener('pointerleave', onLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      bar.removeEventListener('pointerenter', onEnter);
+      bar.removeEventListener('pointermove', onMove);
+      bar.removeEventListener('pointerleave', onLeave);
+    };
+  }, []);
+
   // Track the drawer currently filling the viewport, from natural (unpinned) positions.
   useEffect(() => {
     let tops: { id: string; top: number }[] = [];
