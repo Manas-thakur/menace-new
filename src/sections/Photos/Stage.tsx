@@ -568,6 +568,8 @@ export function Stage({ view, reduced, entered, onView, onOpen }: StageProps) {
       landedRef.current = true;
       setLanded(true);
       swings.enabled = view === 'line' && !reducedRef.current;
+      // the wheel is the first view now, so its spin starts here (it used to start only on switching to it)
+      if (view === 'wheel') startSpin();
       stageRef.current?.setAttribute('data-ready', '');
       return;
     }

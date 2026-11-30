@@ -1,17 +1,17 @@
-import { useEffect, useState, type CSSProperties } from 'react';
-import { siGithub, siWakatime } from 'simple-icons';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { siGithub } from 'simple-icons';
 import { scrollToSection } from '../../lib/scroll';
 import { prefersReducedMotion } from '../../lib/motion';
 import { photos, photoSrc } from '../../data/photos';
-import { DeskWindow } from './Desktop';
+import { Tape } from '../../components/primitives/Print';
+import { DeskWindow, useDrag } from './Desktop';
 import './Widgets.css';
 
 /* More widgets on the desktop, each a window like the rest (drag it by its bar):
  *   GitHub: his real contribution graph (the last ~20 weeks), the year's total, and his latest push, from
  *     /api/github (no keys; read from his public profile and cached for 10 minutes)
- *   Coding this week: hours and top languages from WakaTime, via /api/wakatime (his key lives in Vercel); off the
- *     desktop until that key is set
- *   Photos: a frame slowly turning through his own photographs; click it for the Photos section
+ *   Photos: a little stack of instant prints of his photographs taped to the desktop, the top one flying off
+ *     every few seconds (or when clicked) to show the next; "see the roll" opens the Photos section
  * The live ones show nothing until their data arrives, so the desktop never shows an empty window. */
 
 /** a JSON endpoint, fetched now and every `every` ms while the tab is in view; null until it answers with JSON */
@@ -122,90 +122,114 @@ export function GitHubWidget() {
   );
 }
 
-/* ── Coding this week (WakaTime) ─────────────────────── */
+/* ── Photos: a stack of instant prints ─────────────────── */
 
-type Waka = {
-  configured: boolean;
-  error?: boolean;
-  total?: string;
-  seconds?: number;
-  daily?: string;
-  languages?: { name: string; percent: number; text: string }[];
-};
+const TURN = 7000; // ms on each print
+const FLY = 650; // ms for the top print to fly off
+/** how the prints under the top one lie: a turn and a nudge each, so the pile looks dropped by hand */
+const PILE = [
+  { r: -2.5, x: 0, y: 0 },
+  { r: 5, x: 7, y: 5 },
+  { r: -7, x: -6, y: 8 },
+];
 
-const LANG_TONES = ['var(--color-saffron)', 'var(--color-sky)', 'var(--color-lotus)', 'oklch(78% 0.14 150)'];
-
-export function CodingWidget() {
-  const w = useLive<Waka>('/api/wakatime', 30 * 60_000);
-  if (!w?.configured || w.error || !w.seconds) return null;
-  return (
-    <DeskWindow title="Coding this week" className="codew">
-      <div className="codew__body">
-        <p className="codew__total">
-          <b>{w.total}</b>
-          {w.daily && <span>{w.daily} a day</span>}
-        </p>
-        <ul className="codew__langs">
-          {w.languages?.map((l, i) => (
-            <li key={l.name} style={{ '--p': `${l.percent}%`, '--tone': LANG_TONES[i % LANG_TONES.length] } as CSSProperties}>
-              <span className="codew__name">{l.name}</span>
-              <span className="codew__bar" aria-hidden="true">
-                <i />
-              </span>
-              <span className="codew__pct">{l.percent}%</span>
-            </li>
-          ))}
-        </ul>
-        <p className="codew__src">
-          <Mark path={siWakatime.path} className="codew__mark" /> via WakaTime
-        </p>
-      </div>
-    </DeskWindow>
-  );
-}
-
-/* ── Photo frame ─────────────────────────────────────── */
-
-const TURN = 6500; // ms on each photo
-
-export function PhotoFrame() {
+export function PhotoStack() {
   const [at, setAt] = useState(() => Math.floor(Math.random() * photos.length));
+  const [leaving, setLeaving] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
+  const flyTimer = useRef(0);
+  const d = useDrag();
+
+  const next = () => {
+    window.clearTimeout(flyTimer.current);
+    setLeaving(at);
+    setAt((i) => (i + 1) % photos.length);
+    flyTimer.current = window.setTimeout(() => setLeaving(null), FLY);
+  };
+
   useEffect(() => {
     if (paused || prefersReducedMotion()) return;
-    const id = window.setInterval(() => setAt((i) => (i + 1) % photos.length), TURN);
-    return () => window.clearInterval(id);
-  }, [paused]);
-  // the next one, loaded ahead so it's ready to fade in
+    const id = window.setTimeout(next, TURN);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at, paused]);
+  useEffect(() => () => window.clearTimeout(flyTimer.current), []);
+  // the one after next, loaded ahead
   useEffect(() => {
-    const next = new Image();
-    next.src = photoSrc(photos[(at + 1) % photos.length].slug, 'sm');
+    const img = new Image();
+    img.src = photoSrc(photos[(at + PILE.length) % photos.length].slug, 'sm');
   }, [at]);
 
-  const p = photos[at];
-  const prev = photos[(at - 1 + photos.length) % photos.length];
+  const pile = PILE.map((_, k) => (at + k) % photos.length);
+  const top = photos[at];
+
   return (
-    <DeskWindow title="Photo frame" className="photow">
+    <div className="pstack" style={d.style} data-dragging={d.dragging || undefined}>
+      <div className="pstack__pile" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
+        {/* the prints underneath first, then the top one; the one flying off goes over everything */}
+        {[...pile].reverse().map((i) => {
+          const depth = pile.indexOf(i);
+          const ph = photos[i];
+          const lie = PILE[depth];
+          const isTop = depth === 0;
+          const card = (
+            <>
+              <span className="pstack__photo">
+                <img src={photoSrc(ph.slug, 'sm')} alt="" decoding="async" draggable={false} />
+              </span>
+              <span className="pstack__caption">{ph.caption || ph.place || ph.alt}</span>
+              <span className="pstack__date">{ph.date}</span>
+            </>
+          );
+          return isTop ? (
+            <button
+              key={ph.slug}
+              type="button"
+              className="pstack__print pstack__print--top"
+              style={{ '--r': `${lie.r}deg`, '--x': `${lie.x}px`, '--y': `${lie.y}px` } as CSSProperties}
+              onClick={next}
+              onFocus={() => setPaused(true)}
+              onBlur={() => setPaused(false)}
+              {...d.handlers}
+            >
+              <span className="visually-hidden">Next photo. Showing: </span>
+              <Tape className="pstack__tape" rotate={-4} />
+              {card}
+            </button>
+          ) : (
+            <span
+              key={ph.slug}
+              className="pstack__print"
+              aria-hidden="true"
+              style={{ '--r': `${lie.r}deg`, '--x': `${lie.x}px`, '--y': `${lie.y}px` } as CSSProperties}
+            >
+              {card}
+            </span>
+          );
+        })}
+        {leaving !== null && (
+          <span key={`leaving-${photos[leaving].slug}`} className="pstack__print pstack__print--leaving" aria-hidden="true">
+            <span className="pstack__photo">
+              <img src={photoSrc(photos[leaving].slug, 'sm')} alt="" decoding="async" draggable={false} />
+            </span>
+            <span className="pstack__caption">{photos[leaving].caption || photos[leaving].place || photos[leaving].alt}</span>
+            <span className="pstack__date">{photos[leaving].date}</span>
+          </span>
+        )}
+      </div>
       <a
-        className="photow__frame"
+        className="pstack__roll"
         href="#photos"
         onClick={(e) => {
           e.preventDefault();
           scrollToSection('photos');
         }}
-        onPointerEnter={() => setPaused(true)}
-        onPointerLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
-        onBlur={() => setPaused(false)}
       >
-        <span className="visually-hidden">Open the photographs: </span>
-        <img className="photow__img photow__img--under" src={photoSrc(prev.slug, 'sm')} alt="" aria-hidden="true" decoding="async" />
-        <img key={p.slug} className="photow__img" src={photoSrc(p.slug, 'sm')} alt="" decoding="async" />
-        <span className="photow__cap">
-          <span>{p.caption || p.place || p.alt}</span>
-          <span className="photow__date">{p.date}</span>
-        </span>
+        see the roll →
       </a>
-    </DeskWindow>
+      <p className="visually-hidden" aria-live="polite">
+        {top.alt}
+      </p>
+    </div>
   );
 }

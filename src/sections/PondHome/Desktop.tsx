@@ -43,7 +43,7 @@ let topZ = 10;
  * Drag an item about the desktop with a mouse or pen, kept inside the cover. A press that moves less than a few
  * pixels is still a click; one that moves is a drag, and the click it would end in is swallowed.
  */
-function useDrag() {
+export function useDrag() {
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [z, setZ] = useState<number | undefined>(undefined);
   const [dragging, setDragging] = useState(false);

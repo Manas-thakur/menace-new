@@ -184,39 +184,49 @@
   color: inherit;
 }
 
-/* ── the way in ── */
-.pondhome__links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2xs) var(--space-md);
+/* ── the foot of the note: two faces in one spot. Its hello and a pencil note; touched, the old pond across the card ── */
+.pondhome__foot {
+  display: grid;
   margin-top: var(--space-2xs);
   padding-top: var(--space-sm);
   border-top: 2px dashed color-mix(in oklch, var(--color-ink) 22%, transparent);
 }
-.pondhome__links a {
+.pondhome__face {
+  grid-area: 1 / 1;
+  align-self: center;
+  transition:
+    opacity 300ms var(--ease-out),
+    translate 300ms var(--ease-out),
+    visibility 0s linear 0s;
+}
+.pondhome__face--hello {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+}
+.pondhome__foot[data-poem] .pondhome__face--hello,
+.pondhome__foot:not([data-poem]) .pondhome__poem {
+  opacity: 0;
+  translate: 0 4px;
+  visibility: hidden;
+  transition:
+    opacity 300ms var(--ease-out),
+    translate 300ms var(--ease-out),
+    visibility 0s linear 300ms;
+}
+
+.pondhome__hello {
   position: relative;
+  flex-shrink: 0;
   display: inline-block;
-  padding: 0.25em 0;
-  color: var(--color-ink);
+  margin-left: 0.4em;
+  padding: 0.25em 1.1em 0.25em 0.5em;
+  color: var(--color-crimson);
   font: 700 var(--text-md) / 1.1 var(--font-condensed);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   white-space: nowrap;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
-  transition: background-size 200ms var(--ease-out);
-}
-.pondhome__links a:hover,
-.pondhome__links a:focus-visible {
-  background-size: 100% 2px;
-}
-.pondhome__hello {
-  margin-left: 0.4em;
-}
-.pondhome__hello a {
-  padding-inline: 0.5em 1.1em;
-  color: var(--color-crimson);
-  background: none;
 }
 .pondhome__ring {
   position: absolute;
@@ -231,33 +241,33 @@
   pointer-events: none;
   transition: rotate 200ms var(--ease-out);
 }
-.pondhome__hello a:hover .pondhome__ring,
-.pondhome__hello a:focus-visible .pondhome__ring {
+.pondhome__hello:hover .pondhome__ring,
+.pondhome__hello:focus-visible .pondhome__ring {
   rotate: -3deg;
 }
-
 .pondhome__psst {
   color: var(--color-ink-soft);
-  font: 400 var(--text-sm) / 1 var(--font-hand);
+  font: 400 var(--text-sm) / 1.2 var(--font-hand);
+  text-align: right;
   rotate: -2deg;
 }
 
-/* ── the margin: a pencil note that becomes the old pond ── */
-.pondhome__margin {
-  justify-self: end;
-  text-align: right;
-}
+/* the old pond, written across the card like a quote: the Japanese, then the English under it */
 .pondhome__poem {
   display: grid;
-  gap: 0.1em;
-  color: var(--color-ink-soft);
-  font: 400 var(--text-md) / 1.3 var(--font-hand);
-  rotate: -1.5deg;
-  animation: pondhome-word 320ms var(--ease-out) both;
+  justify-items: center;
+  gap: 0.15em;
+  text-align: center;
+  rotate: -1deg;
 }
 .pondhome__poem [lang='ja'] {
-  font: 500 var(--text-md) / 1.4 var(--font-serif);
   color: var(--color-crimson-deep);
+  font: 500 var(--text-md) / 1.3 var(--font-serif);
+  letter-spacing: 0.08em;
+}
+.pondhome__poem > span:last-child {
+  color: var(--color-ink-soft);
+  font: 400 var(--text-md) / 1.25 var(--font-hand);
 }
 
 .pondhome__credit {
@@ -341,8 +351,14 @@
     padding: 0.6rem 0.7rem 0.7rem;
     font-size: var(--text-sm);
   }
-  .pondhome__links {
-    gap: var(--space-2xs) var(--space-sm);
+  /* phones: the pencil note goes under the hello */
+  .pondhome__face--hello {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-xs);
+  }
+  .pondhome__hello {
+    align-self: flex-start;
   }
 }
 
@@ -364,5 +380,11 @@
   from {
     opacity: 0;
     scale: 1.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pondhome__face {
+    transition: none !important;
   }
 }

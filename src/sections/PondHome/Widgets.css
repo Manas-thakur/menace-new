@@ -1,5 +1,5 @@
-/* The desktop's other widgets (Widgets.tsx): GitHub and coding time stacked at the top right beside the icons, a
- * photo frame low in the middle. Windows like the rest (Desktop.css); here only their insides and their places. */
+/* The desktop's other widgets (Widgets.tsx): GitHub at the top right beside the icons, a stack of instant prints
+ * under it. Windows like the rest (Desktop.css); here only their insides and their places. */
 
 /* ── where they sit ── */
 .desk-widgets {
@@ -16,10 +16,9 @@
   position: relative;
   display: block;
 }
-.photow {
-  left: calc(var(--gutter) + 36rem);
-  bottom: calc(var(--dock-h) + var(--dock-gap) + 2.75rem);
-  width: 14rem;
+/* the prints only on big screens, where there's room beside the note (shown below) */
+.pstack {
+  display: none;
 }
 /* only where there's room beside the note and the icons */
 @media (min-width: 75rem) and (min-height: 40rem) {
@@ -34,7 +33,7 @@
   }
 }
 @media (min-width: 88rem) and (min-height: 50rem) {
-  .photow {
+  .pstack {
     display: block;
   }
 }
@@ -162,140 +161,132 @@
   fill: currentColor;
 }
 
-/* ── Coding this week ── */
-.codew {
-  width: 20.5rem;
-}
-.codew__body {
-  display: grid;
-  gap: 0.65rem;
-  padding: 0.8rem 0.85rem 0.75rem;
-}
-.codew__total {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  color: color-mix(in oklch, var(--color-cream) 72%, transparent);
-  font: 400 0.7rem / 1 var(--font-mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.codew__total b {
-  color: var(--color-cream);
-  font: 800 1.35rem / 1 var(--font-condensed);
-  letter-spacing: 0.01em;
-  text-transform: none;
-}
-.codew__langs {
-  display: grid;
-  gap: 0.4rem;
-}
-.codew__langs li {
-  display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr) 2.4rem;
-  align-items: center;
-  gap: 0.55rem;
-  color: color-mix(in oklch, var(--color-cream) 85%, transparent);
-  font: 500 0.8rem / 1 var(--font-condensed);
-}
-.codew__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.codew__bar {
-  height: 5px;
-  border-radius: 5px;
-  background: color-mix(in oklch, var(--color-cream) 12%, transparent);
-  overflow: hidden;
-}
-.codew__bar i {
-  display: block;
-  width: var(--p);
-  height: 100%;
-  border-radius: inherit;
-  background: var(--tone);
-}
-.codew__pct {
-  text-align: right;
-  font: 400 0.7rem / 1 var(--font-mono);
-}
-.codew__src {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: color-mix(in oklch, var(--color-cream) 60%, transparent);
-  font: 400 0.65rem / 1 var(--font-mono);
-  letter-spacing: 0.04em;
-}
-.codew__mark {
-  width: 0.85rem;
-  height: 0.85rem;
-  fill: currentColor;
-}
-
-/* ── Photo frame ── */
-.photow__frame {
+/* ── Photos: a stack of instant prints, taped down under the GitHub window ── */
+.pstack {
+  --print-w: 12.5rem;
   position: relative;
+  margin: 0.6rem 1.75rem 0 0;
+  z-index: 2;
+  width: var(--print-w);
+  animation: desk-icon-in 500ms var(--ease-out) 800ms both;
+}
+.pstack__pile {
+  position: relative;
+  width: var(--print-w);
+  aspect-ratio: 0.86;
+}
+.pstack__print {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 0.6rem 0.6rem 0.45rem;
+  border-radius: 2px;
+  background: linear-gradient(170deg, oklch(98% 0.01 90), oklch(94% 0.016 85));
+  color: var(--color-ink);
+  text-align: left;
+  box-shadow:
+    0 1px 0 oklch(0% 0 0 / 0.08),
+    0 12px 22px -8px oklch(0% 0 0 / 0.55);
+  rotate: var(--r, 0deg);
+  translate: var(--x, 0) var(--y, 0);
+  transition:
+    rotate 500ms var(--ease-out),
+    translate 500ms var(--ease-out);
+}
+.pstack__print--top {
+  cursor: pointer;
+}
+.pstack[data-dragging] .pstack__print--top {
+  cursor: grabbing;
+}
+.pstack__print--top:focus-visible {
+  outline: 2px solid var(--color-saffron);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pstack__print--top:hover {
+    rotate: 0deg;
+    translate: 0 -4px;
+  }
+}
+.pstack__tape {
+  z-index: 1;
+  top: -0.7rem;
+  left: calc(50% - 2.4rem);
+  width: 4.8rem;
+  height: 1.3rem;
+}
+.pstack__photo {
   display: block;
   aspect-ratio: 1;
   overflow: hidden;
-  background: oklch(14% 0.01 60);
+  background: oklch(20% 0.01 60);
+  box-shadow: inset 0 0 0 1px oklch(0% 0 0 / 0.12);
 }
-.photow__frame:focus-visible {
-  outline: 2px solid var(--color-saffron);
-  outline-offset: -3px;
-}
-.photow__img {
-  position: absolute;
-  inset: 0;
+.pstack__photo img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: photow-in 900ms var(--ease-out) both;
-  transition: scale 600ms var(--ease-out);
+  user-select: none;
+  pointer-events: none;
 }
-.photow__img--under {
-  animation: none;
-}
-@keyframes photow-in {
-  from {
-    opacity: 0;
-    scale: 1.04;
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .photow__frame:hover .photow__img:not(.photow__img--under) {
-    scale: 1.04;
-  }
-}
-.photow__cap {
-  position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 1.6rem 0.65rem 0.5rem;
-  background: linear-gradient(transparent, oklch(10% 0.01 60 / 0.8));
-  color: var(--color-cream);
-  font: 500 0.74rem / 1.2 var(--font-condensed);
-  letter-spacing: 0.02em;
-}
-.photow__cap > span:first-child {
+.pstack__caption {
+  align-self: center;
   overflow: hidden;
+  padding-top: 0.3rem;
+  font: 400 1.02rem / 1.1 var(--font-hand);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.photow__date {
-  flex-shrink: 0;
-  color: color-mix(in oklch, var(--color-cream) 72%, transparent);
-  font: 400 0.65rem / 1.2 var(--font-mono);
+.pstack__date {
+  justify-self: end;
+  color: color-mix(in oklch, var(--color-ink) 55%, transparent);
+  font: 400 0.62rem / 1 var(--font-mono);
+  letter-spacing: 0.06em;
+}
+/* only the top print shows its words; the ones underneath are just photos and white card */
+.pstack__print:not(.pstack__print--top):not(.pstack__print--leaving) :is(.pstack__caption, .pstack__date) {
+  visibility: hidden;
+}
+/* the top print, flung off to the side */
+.pstack__print--leaving {
+  z-index: 3;
+  pointer-events: none;
+  rotate: -2.5deg;
+  animation: pstack-fly 650ms var(--ease-in) forwards;
+}
+@keyframes pstack-fly {
+  to {
+    rotate: 18deg;
+    translate: 120% -18%;
+    opacity: 0;
+  }
+}
+.pstack__roll {
+  display: block;
+  margin-top: 1rem;
+  color: var(--color-cream);
+  font: 400 1.05rem / 1 var(--font-hand);
+  text-align: center;
+  text-decoration: none;
+  text-shadow:
+    0 0 0.4em color-mix(in oklch, var(--color-night) 85%, transparent),
+    0 0 0.15em var(--color-night);
+}
+.pstack__roll:hover,
+.pstack__roll:focus-visible {
+  color: var(--color-saffron);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photow__img {
+  .pstack,
+  .pstack__print--leaving {
     animation: none;
+  }
+  .pstack__print {
     transition: none;
   }
 }
+

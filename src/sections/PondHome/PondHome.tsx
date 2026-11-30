@@ -11,21 +11,13 @@ import { useDelhiSky, type Sky } from '../../lib/delhiSky';
 import { useReveal } from '../Hero/useReveal';
 import { theme } from '../../themes';
 import { DesktopIcons, MenuBar, NowPlaying } from './Desktop';
-import { CodingWidget, GitHubWidget, PhotoFrame } from './Widgets';
+import { GitHubWidget, PhotoStack } from './Widgets';
 import './PondHome.css';
 
 /* Side A — मानस, the mind, the same word as the lake Mānasarovar: so the home page is a pond.
  * Squishkit's Lily pond (src/vendor/squishkit, MIT), in its doodle look, fixed behind the whole site (PondBackdrop):
  * koi gliding under the pads, water lilies, a frog, dragonflies, ripples. Over it, a note pinned to the page:
  * a taped card with the name and the line, a sticky note for right now, pencil marks in the margin. Touch the water and an old poem surfaces. */
-
-const SECTIONS: [string, string][] = [
-  ['About', 'about'],
-  ['Work', 'work'],
-  ['Projects', 'projects'],
-  ['Photos', 'photos'],
-  ['Say hello', 'contact'],
-];
 
 const SKY_MARK: Record<Sky, string> = { night: '☾', dawn: '◐', day: '☀', dusk: '◑' };
 
@@ -87,12 +79,11 @@ export function PondHome({ index }: SectionProps) {
         <MenuBar />
         <DesktopIcons />
         <NowPlaying />
-        {/* live GitHub and coding time, stacked beside the icons; a photo frame low in the middle */}
+        {/* live GitHub beside the icons, a stack of instant prints under it */}
         <div className="desk-widgets">
           <GitHubWidget />
-          <CodingWidget />
+          <PhotoStack />
         </div>
-        <PhotoFrame />
 
         {/* A note pinned over the pond: taped card, a sticky note, pencil marks in the margin. */}
         <div className="pondhome__note">
@@ -148,38 +139,27 @@ export function PondHome({ index }: SectionProps) {
             <mark>finish the job</mark>.
           </p>
 
-          <nav aria-label="Sections (cover)">
-            <ul className="pondhome__links">
-              {SECTIONS.slice(0, -1).map(([label, id]) => (
-                <li key={id}>
-                  <a href={`#${id}`} onClick={go(id)}>
-                    {label}
-                  </a>
-                </li>
-              ))}
-              <li className="pondhome__hello">
-                <a href="#contact" onClick={go('contact')}>
-                  Say hello
-                  <svg className="pondhome__ring" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                    <path d="M14 10C40 1 103 2 114 15C124 29 64 38 26 34C2 31 3 15 22 8C38 3 62 3 78 5" />
-                  </svg>
-                </a>
-              </li>
-            </ul>
-          </nav>
-
-          {/* the margin note turns into the poem when the water is touched: in the note, never over it */}
-          <div className="pondhome__margin" aria-live="polite">
-            {poem ? (
-              <p key="poem" className="pondhome__poem">
-                <span lang="ja">{oldPond.lines[0].text}</span>
-                <span>{oldPond.lines[1].text.toLowerCase()}</span>
-              </p>
-            ) : (
-              <p key="psst" className="pondhome__psst" aria-hidden="true">
+          {/* the way in is the dock now, so the foot of the note is its hello and a pencil note. Touch the pond and the
+              foot turns into the old pond, across the card, then back: two faces in one spot, so the card never grows. */}
+          <div className="pondhome__foot" data-poem={poem || undefined}>
+            <div className="pondhome__face pondhome__face--hello" inert={poem || undefined}>
+              <a className="pondhome__hello" href="#contact" onClick={go('contact')}>
+                Say hello
+                <svg className="pondhome__ring" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <path d="M14 10C40 1 103 2 114 15C124 29 64 38 26 34C2 31 3 15 22 8C38 3 62 3 78 5" />
+                </svg>
+              </a>
+              <p className="pondhome__psst" aria-hidden="true">
                 {theme.cover.psst}
               </p>
-            )}
+            </div>
+            <p className="pondhome__face pondhome__poem" aria-hidden="true">
+              <span lang="ja">{oldPond.lines[0].text}</span>
+              <span>{oldPond.lines[1].text.toLowerCase()}</span>
+            </p>
+            <p className="visually-hidden" aria-live="polite">
+              {poem ? `${oldPond.lines[0].text} — ${oldPond.lines[1].text}` : ''}
+            </p>
           </div>
           <button type="button" className="pondhome__sr-btn" onClick={touch}>
             Touch the water
