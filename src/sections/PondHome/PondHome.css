@@ -270,25 +270,6 @@
   font: 400 var(--text-md) / 1.25 var(--font-hand);
 }
 
-.pondhome__credit {
-  position: absolute;
-  right: var(--gutter);
-  /* just above the dock on the screen's bottom edge */
-  bottom: calc(var(--dock-h) + var(--dock-gap) + var(--space-2xs));
-  z-index: 2;
-  padding: 0.25em 0.6em;
-  border-radius: 99px;
-  background: color-mix(in oklch, var(--color-teal-night) 70%, transparent);
-  color: color-mix(in oklch, var(--color-cream) 80%, transparent);
-  font: 500 var(--text-xs) / 1.2 var(--font-condensed);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-}
-.pondhome__credit:hover,
-.pondhome__credit:focus-visible {
-  color: var(--color-cream);
-}
-
 .pondhome__sr-btn {
   position: absolute;
   width: 1px;

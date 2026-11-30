@@ -166,9 +166,6 @@ export function PondHome({ index }: SectionProps) {
           </button>
         </div>
 
-        <a className="pondhome__credit" href={theme.scene.credit} target="_blank" rel="noreferrer">
-          {theme.scene.label}: squishkit
-        </a>
       </div>
     </Drawer>
   );
