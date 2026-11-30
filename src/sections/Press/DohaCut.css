@@ -63,7 +63,8 @@
   top: calc(100% - 62 * var(--s));
   left: 50%;
   translate: -50% 0;
-  width: min(calc(100vw - 2 * var(--gutter)), 23rem);
+  /* a little narrower than the screen, so its tilt never pokes past the edge */
+  width: min(calc(100vw - 2 * var(--gutter) - 1.5rem), 23rem);
   margin: 0;
   padding: 1.25em var(--note-pad) 1.6em calc(var(--note-margin) + 0.75em);
   font-size: clamp(0.9rem, 0.78vw, 1.22rem);

@@ -12,6 +12,7 @@ import { scrollToSection } from '../../lib/scroll';
 import { siSpotify } from 'simple-icons';
 import { profile } from '../../data/profile';
 import { openResume } from '../../lib/resume';
+import { DockIcon } from '../Navbar/DockIcons';
 import './Desktop.css';
 
 /* The cover is a desktop: the pond is its wallpaper, the navbar its dock on the bottom edge (Navbar.css), the note
@@ -19,18 +20,26 @@ import './Desktop.css';
  * live clock in Delhi, wifi and battery); icons down the right, folders and files that open the sections, and a trash;
  * a now-playing widget for Side A. With a mouse, the icons and windows can
  * be dragged about the desktop (a drag that moves is not a click); on touch they stay put, so a swipe still scrolls.
- * On phones the menu bar is a status bar and the icons sit in a row under it; the windows are for bigger screens. */
+ * On phones the cover is a phone's home screen instead: the menu bar a status bar, now playing a widget, and the icons
+ * not in the dock (Navbar) a row of apps, drawn like the dock's. */
 
-type Icon = { label: string; kind: 'folder' | 'txt' | 'pdf'; to: string; external?: boolean };
+/** a desktop icon; `app` is its app on the phone's home screen (its art in DockIcons, the colour of its tile), if it
+ * has one there: the ones in the phone's dock don't */
+type Icon = { label: string; kind: 'folder' | 'txt' | 'pdf'; to: string; external?: boolean; app?: { name: string; label: string; tile: string } };
 
 const ICONS: Icon[] = [
   { label: 'About me.txt', kind: 'txt', to: 'about' },
-  { label: 'Press', kind: 'folder', to: 'press' },
+  { label: 'Press', kind: 'folder', to: 'press', app: { name: 'press', label: 'Press', tile: 'var(--color-paper)' } },
   { label: 'Work', kind: 'folder', to: 'work' },
   { label: 'Projects', kind: 'folder', to: 'projects' },
-  { label: 'Stack', kind: 'folder', to: 'stack' },
-  { label: 'Photos', kind: 'folder', to: 'photos' },
-  { label: 'Résumé.pdf', kind: 'pdf', to: profile.links.resume, external: true },
+  { label: 'Stack', kind: 'folder', to: 'stack', app: { name: 'stack', label: 'Stack', tile: 'var(--color-lotus)' } },
+  {
+    label: 'Photos',
+    kind: 'folder',
+    to: 'photos',
+    app: { name: 'photos', label: 'Photos', tile: 'color-mix(in oklch, var(--color-peacock-green) 60%, var(--color-paper))' },
+  },
+  { label: 'Résumé.pdf', kind: 'pdf', to: profile.links.resume, external: true, app: { name: 'resume', label: 'Résumé', tile: 'oklch(26% 0.02 60)' } },
 ];
 
 const MENUS = ['File', 'Edit', 'View', 'Go', 'Window', 'Help'];
@@ -137,6 +146,9 @@ export function MenuBar() {
   const { day, time } = useMenuClock(profile.timeZone);
   return (
     <div className="menubar" aria-hidden="true">
+      {/* on a phone: the time on the left, the island in the middle */}
+      <span className="menubar__ptime">{time}</span>
+      <span className="menubar__island" />
       <div className="menubar__left">
         <span className="menubar__badge">MT</span>
         <span className="menubar__app">Manas</span>
@@ -211,7 +223,7 @@ function DeskIcon({ icon, i }: { icon: Icon; i: number }) {
     scrollToSection(icon.to);
   };
   return (
-    <li style={{ '--i': i, ...d.style } as CSSProperties} data-dragging={d.dragging || undefined}>
+    <li style={{ '--i': i, ...d.style } as CSSProperties} data-dragging={d.dragging || undefined} data-app={icon.app ? '' : undefined}>
       <a
         className="desk-icon"
         href={icon.external ? icon.to : `#${icon.to}`}
@@ -220,7 +232,23 @@ function DeskIcon({ icon, i }: { icon: Icon; i: number }) {
         {...d.handlers}
       >
         <Glyph kind={icon.kind} />
-        <span className="desk-icon__label">{icon.label}</span>
+        {icon.app && (
+          <span className="desk-icon__app" style={{ '--tile': icon.app.tile } as CSSProperties} aria-hidden="true">
+            <DockIcon name={icon.app.name} />
+          </span>
+        )}
+        <span className="desk-icon__label">
+          {icon.app ? (
+            <>
+              <span className="desk-icon__name">{icon.label}</span>
+              <span className="desk-icon__appname" aria-hidden="true">
+                {icon.app.label}
+              </span>
+            </>
+          ) : (
+            icon.label
+          )}
+        </span>
       </a>
     </li>
   );

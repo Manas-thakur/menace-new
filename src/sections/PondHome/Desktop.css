@@ -532,18 +532,80 @@
   }
 }
 
-/* ── Phones: a status bar, and the icons in a row under it ── */
+/* ── Phones: the cover is a phone's home screen ──
+ * the menu bar a status bar (the time, the island, wifi and battery), now playing a widget across the top, and the apps
+ * that aren't in the dock (Navbar) in a row under it, drawn like the dock's, their names under them. */
+.menubar__ptime,
+.menubar__island,
+.desk-icon__app,
+.desk-icon__appname {
+  display: none;
+}
 @media (max-width: 47.99rem) {
   .menubar {
-    --bar-h: 1.7rem;
-    font-size: 0.8rem;
+    --bar-h: 2.75rem;
+    padding-inline: 1.6rem 1.3rem;
+    border: 0;
+    background: none;
+    font: 700 0.98rem / 1 var(--font-condensed);
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 3px oklch(0% 0 0 / 0.35);
   }
-  .menubar__menu,
-  .menubar__day {
+  .menubar__left {
     display: none;
   }
+  .menubar__ptime {
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+  .menubar__island {
+    position: absolute;
+    top: 0.55rem;
+    left: 50%;
+    display: block;
+    width: 6.6rem;
+    height: 1.75rem;
+    border-radius: 1rem;
+    background: #000;
+    translate: -50% 0;
+  }
+  .menubar__day,
+  .menubar__time {
+    display: none;
+  }
+  .menubar__right {
+    gap: 0.4rem;
+  }
+  .menubar__icon {
+    width: 1.1rem;
+  }
+  .menubar__icon--battery {
+    width: 1.6rem;
+  }
+
+  /* now playing: a widget, glass, across the top */
+  .nowplaying {
+    display: block;
+    top: calc(2.75rem + 0.6rem);
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    border-color: color-mix(in oklch, var(--color-cream) 22%, transparent);
+    border-radius: 1.35rem;
+    background: color-mix(in oklch, var(--color-night) 62%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+  }
+  .nowplaying .desk-window__bar {
+    display: none;
+  }
+  .nowplaying__body {
+    padding: 0.85rem 0.95rem;
+  }
+
+  /* the apps */
   .desk-icons {
-    top: calc(1.7rem + 0.6rem);
+    top: calc(2.75rem + 0.6rem + 5.6rem);
     left: var(--gutter);
     right: var(--gutter);
     bottom: auto;
@@ -555,17 +617,60 @@
     height: auto;
     direction: ltr;
   }
+  .desk-icons__list > li:not([data-app]) {
+    display: none;
+  }
+  .desk-icon {
+    gap: 0.4rem;
+    padding: 0.35rem 0.2rem;
+    -webkit-tap-highlight-color: transparent;
+  }
   .desk-icon__glyph {
-    width: 2.7rem;
-    height: 2.5rem;
+    display: none;
+  }
+  .desk-icon__app {
+    position: relative;
+    display: block;
+    width: clamp(3.1rem, 15vw, 3.6rem);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 23%;
+    background: radial-gradient(130% 100% at 50% 0%, color-mix(in oklch, var(--tile) 70%, white), var(--tile) 55%, color-mix(in oklch, var(--tile) 72%, black));
+    box-shadow:
+      inset 0 1px 0 oklch(100% 0 0 / 0.6),
+      inset 0 -1px 0 oklch(0% 0 0 / 0.18),
+      0 1px 2px oklch(0% 0 0 / 0.3),
+      0 8px 14px -6px oklch(0% 0 0 / 0.55);
+    transition: scale var(--dur-short) var(--ease-out);
+  }
+  .desk-icon__app::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(150% 75% at 50% -18%, oklch(100% 0 0 / 0.42), oklch(100% 0 0 / 0.1) 62%, transparent 63%);
+  }
+  .desk-icon:active .desk-icon__app {
+    scale: 0.92;
   }
   .desk-icon__label {
-    font-size: 0.74rem;
+    padding: 0;
+    background: none;
+    font: 600 0.78rem / 1.1 var(--font-condensed);
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 3px oklch(0% 0 0 / 0.6);
+  }
+  .desk-icon__name {
+    display: none;
+  }
+  .desk-icon__appname {
+    display: inline;
   }
 }
-/* short phones: no room for icons above the note */
+/* short phones: no room for the apps or the widget above the note */
 @media (max-width: 47.99rem) and (max-height: 46rem) {
-  .desk-icons {
+  .desk-icons,
+  .nowplaying {
     display: none;
   }
 }

@@ -419,13 +419,75 @@
     display: none;
   }
 }
-/* phones: the pill runs the width of the screen */
+/* phones and tablets: the bar runs the width of the screen. On the cover it is a phone's dock (four app icons on the
+ * glass); as it pins at the top the icons fade and shrink away and the pill with the name and the menu comes up. */
 @media (max-width: 63.99rem) {
   .navbar {
     width: auto;
     margin-inline: var(--gutter);
-    border-radius: var(--radius-pill);
-    background: color-mix(in oklch, var(--color-night) 92%, transparent);
+    border-radius: calc(1.9rem - 0.1rem * var(--morph));
+  }
+  .navbar__brand,
+  .navbar__toggle {
+    opacity: clamp(0, (var(--morph) - 0.45) * 2.2, 1);
+  }
+  .navbar[data-docked] .navbar__brand,
+  .navbar[data-docked] .navbar__toggle {
+    visibility: hidden;
+  }
+  .navbar__pdock {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    padding-inline: 0.5rem;
+  }
+  .navbar[data-pinned] .navbar__pdock {
+    visibility: hidden;
+  }
+  .navbar:not([data-docked]) .navbar__pdock {
+    pointer-events: none;
+  }
+  .navbar__papp {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 1rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .navbar__papp .navbar__slot {
+    width: clamp(3rem, 15vw, 3.6rem);
+    height: clamp(3rem, 15vw, 3.6rem);
+  }
+  .navbar__papp:active .navbar__tile {
+    scale: 0.92;
+    filter: brightness(0.9);
+  }
+  .navbar__papp:focus-visible {
+    outline: none;
+  }
+  .navbar__papp:focus-visible .navbar__tile {
+    outline: 2px solid var(--nav-accent);
+    outline-offset: 2px;
+  }
+  /* the section you're in: a dot under its app */
+  .navbar__papp.is-active::after {
+    content: '';
+    position: absolute;
+    bottom: -0.5rem;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--color-cream);
+    opacity: calc(1 - var(--morph) * 2);
+    translate: -50% 0;
+  }
+}
+@media (min-width: 64rem) {
+  .navbar__pdock {
+    display: none;
   }
 }
 @media (max-width: 22rem) {

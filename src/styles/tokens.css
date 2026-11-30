@@ -192,6 +192,12 @@
 :root {
   --nav-bar-h: 3.6rem;
 }
+/* phones and tablets: the dock on the cover is a phone's, four big app icons on glass */
+@media (max-width: 63.99rem) {
+  :root {
+    --dock-h: 5.1rem;
+  }
+}
 @media (min-width: 64rem) {
   :root {
     --dock-h: 4.6rem;

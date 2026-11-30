@@ -18,6 +18,9 @@ const LINKS: { id: string; label: string; tone: string }[] = [
   { id: 'contact', label: 'Contact', tone: 'gold' },
 ];
 
+/** the four apps in the phone's dock; the rest are on its home screen (the cover's icons) */
+const PHONE_DOCK = ['about', 'work', 'projects', 'contact'];
+
 export function VinylMark({ className = '' }: { className?: string }) {
   return (
     <svg className={`vinyl-mark ${className}`} viewBox="0 0 64 64" aria-hidden="true">
@@ -77,6 +80,9 @@ export function Navbar() {
       // the dock's own touches (magnify, names above the tiles) only while it's fully a dock
       if (m === 0) bar.dataset.docked = '';
       else delete bar.dataset.docked;
+      // and once it's wholly the navbar, the phone's dock icons are out of the way (and out of reach)
+      if (m === 1) bar.dataset.pinned = '';
+      else delete bar.dataset.pinned;
     };
     const refresh = () => {
       measureWords();
@@ -331,6 +337,24 @@ export function Navbar() {
         <span className="navbar__scroll-mouse" />
         <span>Scroll</span>
       </a>
+
+      {/* phones and tablets: on the cover the bar is a phone's dock, four apps on glass, and it turns into the pill with
+          the name and the menu as it pins at the top (the same --morph) */}
+      <nav className="navbar__pdock" aria-label="Dock" inert={open}>
+        {PHONE_DOCK.map((id) => {
+          const l = LINKS.find((x) => x.id === id)!;
+          return (
+            <a key={id} href={`#${id}`} className={`navbar__papp navbar__link--${l.tone} ${active === id ? 'is-active' : ''}`} onClick={go(id)}>
+              <span className="navbar__slot" aria-hidden="true">
+                <span className="navbar__tile">
+                  <DockIcon name={id} />
+                </span>
+              </span>
+              <span className="visually-hidden">{l.label}</span>
+            </a>
+          );
+        })}
+      </nav>
 
       <button
         ref={toggleRef}
