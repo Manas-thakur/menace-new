@@ -128,6 +128,11 @@ export function Navbar() {
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
+      if ((e.target as Element).closest?.('.navbar__scroll')) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        return rest();
+      }
       if (!items.length) measure();
       px = e.clientX;
       if (!frame) frame = requestAnimationFrame(wave);
@@ -323,12 +328,8 @@ export function Navbar() {
 
       {/* above the dock on the cover: a nudge to scroll, which also takes you down; it fades as the dock turns navbar */}
       <a className="navbar__scroll" href="#about" onClick={go('about')} tabIndex={-1} aria-hidden="true" inert={open}>
+        <span className="navbar__scroll-mouse" />
         <span>Scroll</span>
-        <span className="navbar__scroll-arrow">
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path d="M12 5v13M6.5 12.5 12 18l5.5-5.5" />
-          </svg>
-        </span>
       </a>
 
       <button

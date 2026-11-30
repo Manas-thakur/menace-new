@@ -494,74 +494,86 @@
     0 8px 14px -6px oklch(0% 0 0 / 0.55);
 }
 
-/* ── the scroll nudge: a little glass pill centred above the dock (big screens only: phones have no dock), with the
- * arrow in a cream button that bobs. It's there only while the bar is the dock, fading out as it turns into the
- * navbar, and it steps aside while you're over the tiles, whose names and magnify wave use that space. The note on the
- * cover is lifted by --dock-hint (tokens.css) to leave it room. ── */
+/* ── the scroll nudge: a mouse with its wheel rolling and the word, floating free over the water above the dock (big
+ * screens only: phones have no dock), high enough that the magnify wave never reaches it. It drifts up into place a
+ * moment after the page opens, fades out as the dock turns into the navbar, and steps aside while you're over the
+ * tiles, whose names use that space. The note on the cover is lifted by --dock-hint (tokens.css) to leave it room. ── */
 .navbar__scroll {
   position: absolute;
-  bottom: calc(100% + 0.8rem);
+  bottom: calc(100% + 2.1rem);
   left: 50%;
   display: flex;
   align-items: center;
-  gap: 0.6em;
+  gap: 0.6rem;
   width: max-content;
-  padding: 0.28rem 0.3rem 0.28rem 1rem;
-  border: 1px solid color-mix(in oklch, var(--color-cream) 34%, transparent);
-  border-radius: var(--radius-pill);
-  background: oklch(100% 0 0 / 0.16);
-  -webkit-backdrop-filter: blur(18px) saturate(1.7);
-  backdrop-filter: blur(18px) saturate(1.7);
-  box-shadow:
-    0 1px 0 color-mix(in oklch, var(--color-sheen) 38%, transparent) inset,
-    0 10px 24px -12px color-mix(in oklch, var(--color-shadow) 90%, transparent);
+  padding: 0.35rem 0.6rem;
   color: var(--color-cream);
-  font: 700 0.78rem / 1 var(--font-condensed);
-  letter-spacing: 0.16em;
+  font: 700 0.74rem / 1 var(--font-condensed);
+  letter-spacing: 0.32em;
   text-transform: uppercase;
-  text-shadow: 0 1px 2px oklch(0% 0 0 / 0.35);
+  text-shadow:
+    0 1px 2px oklch(0% 0 0 / 0.45),
+    0 0 12px oklch(20% 0.04 200 / 0.6);
   white-space: nowrap;
   opacity: clamp(0, 1 - var(--morph) * 3, 1);
   translate: -50% 0;
   pointer-events: none;
+  animation: nav-scroll-in 700ms 900ms var(--ease-out) backwards;
   transition:
-    opacity 200ms var(--ease-out),
-    translate 200ms var(--ease-out),
-    background-color var(--dur-short) var(--ease-out);
+    opacity 220ms var(--ease-out),
+    translate 220ms var(--ease-out);
 }
 .navbar[data-docked] .navbar__scroll {
   pointer-events: auto;
 }
-.navbar__scroll-arrow {
-  display: grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  background: var(--color-cream);
-  color: var(--color-ink);
-  box-shadow: 0 2px 6px oklch(0% 0 0 / 0.3);
+/* the mouse: an outline with its wheel rolling down, over and over */
+.navbar__scroll-mouse {
+  position: relative;
+  flex-shrink: 0;
+  width: 1.15rem;
+  height: 1.75rem;
+  border: 2px solid currentColor;
+  border-radius: 0.6rem;
+  box-shadow:
+    0 1px 3px oklch(0% 0 0 / 0.35),
+    inset 0 0 0 1px oklch(0% 0 0 / 0.08);
 }
-.navbar__scroll svg {
-  width: 0.95rem;
-  height: 0.95rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  animation: nav-scroll-bob 1.6s var(--ease-out) infinite;
+.navbar__scroll-mouse::before {
+  content: '';
+  position: absolute;
+  top: 0.28rem;
+  left: 50%;
+  width: 3px;
+  height: 0.4rem;
+  border-radius: 2px;
+  background: var(--color-saffron);
+  translate: -50% 0;
+  animation: nav-scroll-wheel 1.7s var(--ease-out) infinite;
 }
-@keyframes nav-scroll-bob {
-  0%,
+@keyframes nav-scroll-wheel {
+  0% {
+    opacity: 0;
+    translate: -50% -2px;
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0;
+    translate: -50% 0.55rem;
+  }
   100% {
-    translate: 0 -2px;
-  }
-  50% {
-    translate: 0 2.5px;
+    opacity: 0;
+    translate: -50% 0.55rem;
   }
 }
-/* over the tiles: out of the way of their names and the wave */
+@keyframes nav-scroll-in {
+  from {
+    opacity: 0;
+    translate: -50% 0.6rem;
+  }
+}
+/* over the tiles: out of the way of their names */
 .navbar:has(.navbar__nav:hover, .navbar__cta:hover, .navbar__link:focus-visible, .navbar__cta:focus-visible) .navbar__scroll {
   opacity: 0;
   translate: -50% 0.5rem;
@@ -569,7 +581,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .navbar__scroll:hover {
-    background: oklch(100% 0 0 / 0.26);
+    color: var(--color-saffron);
   }
 }
 @media (max-width: 63.99rem) {
@@ -578,7 +590,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .navbar__scroll svg {
+  .navbar__scroll,
+  .navbar__scroll-mouse::before {
     animation: none;
   }
 }
