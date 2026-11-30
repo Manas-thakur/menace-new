@@ -493,3 +493,79 @@
     0 1px 2px oklch(0% 0 0 / 0.3),
     0 8px 14px -6px oklch(0% 0 0 / 0.55);
 }
+
+/* ── the scroll nudge: a little glass pill beside the dock on big screens (phones have no dock, and no room for it),
+ * there only while it's the dock, fading out as it turns into the navbar ── */
+.navbar__scroll {
+  position: absolute;
+  width: max-content;
+  bottom: calc(100% + 0.7rem);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.45em 0.85em 0.45em 1em;
+  border: 1px solid color-mix(in oklch, var(--color-cream) 34%, transparent);
+  border-radius: var(--radius-pill);
+  background: oklch(100% 0 0 / 0.16);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow:
+    0 1px 0 color-mix(in oklch, var(--color-sheen) 38%, transparent) inset,
+    0 10px 24px -12px color-mix(in oklch, var(--color-shadow) 90%, transparent);
+  color: var(--color-cream);
+  font: 700 0.78rem / 1 var(--font-condensed);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: clamp(0, 1 - var(--morph) * 3, 1);
+  translate: -50% 0;
+  pointer-events: none;
+}
+.navbar[data-docked] .navbar__scroll {
+  pointer-events: auto;
+}
+.navbar__scroll svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  animation: nav-scroll-bob 1.6s var(--ease-out) infinite;
+}
+@keyframes nav-scroll-bob {
+  0%,
+  100% {
+    translate: 0 -2px;
+  }
+  50% {
+    translate: 0 3px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .navbar__scroll:hover {
+    background: oklch(100% 0 0 / 0.26);
+  }
+}
+@media (max-width: 63.99rem) {
+  .navbar__scroll {
+    display: none;
+  }
+}
+@media (min-width: 64rem) {
+  .navbar__scroll {
+    top: 50%;
+    bottom: auto;
+    left: calc(100% + 1.1rem);
+    padding: 0.6em 1em 0.6em 1.15em;
+    translate: 0 -50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navbar__scroll svg {
+    animation: none;
+  }
+}

@@ -321,6 +321,14 @@ export function Navbar() {
         </span>
       </a>
 
+      {/* beside the dock on the cover: a nudge to scroll, which also takes you down; it fades as the dock turns navbar */}
+      <a className="navbar__scroll" href="#about" onClick={go('about')} tabIndex={-1} aria-hidden="true" inert={open}>
+        <span>Scroll</span>
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M12 5v13M6.5 12.5 12 18l5.5-5.5" />
+        </svg>
+      </a>
+
       <button
         ref={toggleRef}
         className="navbar__toggle"
