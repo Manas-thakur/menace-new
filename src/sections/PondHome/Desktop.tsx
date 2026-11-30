@@ -144,9 +144,8 @@ export function MenuBar() {
   const { day, time } = useMenuClock(profile.timeZone);
   return (
     <div className="menubar" aria-hidden="true">
-      {/* on a phone: the time on the left, the island in the middle */}
+      {/* on a phone: the time */}
       <span className="menubar__ptime">{time}</span>
-      <span className="menubar__island" />
       <div className="menubar__left">
         <span className="menubar__badge">MT</span>
         <span className="menubar__app">Manas</span>

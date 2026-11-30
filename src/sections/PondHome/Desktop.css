@@ -461,10 +461,9 @@
 }
 
 /* ── Phones: the cover is a phone's home screen ──
- * the menu bar a status bar (the time, the island, wifi and battery), now playing a widget across the top, and the apps
+ * the menu bar a status bar (the time), now playing a widget across the top, and the apps
  * that aren't in the dock (Navbar) in a row under it, drawn like the dock's, their names under them. */
 .menubar__ptime,
-.menubar__island,
 .desk-icon__app,
 .desk-icon__appname {
   display: none;
@@ -485,17 +484,6 @@
   .menubar__ptime {
     display: block;
     font-variant-numeric: tabular-nums;
-  }
-  .menubar__island {
-    position: absolute;
-    top: 0.55rem;
-    left: 50%;
-    display: block;
-    width: 6.6rem;
-    height: 1.75rem;
-    border-radius: 1rem;
-    background: #000;
-    translate: -50% 0;
   }
   .menubar__day,
   .menubar__time {
