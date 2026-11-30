@@ -946,3 +946,28 @@
     0 0 0.4em color-mix(in oklch, var(--color-night) 85%, transparent),
     0 0 0.15em var(--color-night);
 }
+
+/* ── Phones: the end of the record ──
+ * The record comes back into the screen, whole and centred under the clocks, spinning out the side; under it the
+ * footer, centred: the copyright, the colophon, and the two buttons side by side. */
+@media (max-width: 39.99rem) {
+  .contact__platter {
+    justify-self: center;
+    width: min(78vw, 21rem);
+    margin: var(--space-xl) 0 var(--space-md);
+  }
+  .contact__foot {
+    align-items: center;
+    margin-top: var(--space-lg);
+    padding-top: var(--space-md);
+    text-align: center;
+  }
+  .contact__colophon {
+    max-width: 32ch;
+    text-wrap: balance;
+  }
+  .contact__actions {
+    justify-content: center;
+    margin-top: var(--space-xs);
+  }
+}
