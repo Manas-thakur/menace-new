@@ -28,7 +28,7 @@
   position: absolute;
   left: var(--gutter);
   /* clear of the dock resting on the screen's bottom edge */
-  bottom: calc(var(--dock-h) + var(--dock-gap) + clamp(1.25rem, 4svh, 2.5rem));
+  bottom: calc(var(--dock-h) + var(--dock-gap) + var(--dock-hint, 0px) + clamp(1.25rem, 4svh, 2.5rem));
   z-index: 2;
   display: grid;
   gap: var(--space-sm);
@@ -322,7 +322,7 @@
  * sticky note fit under the top of the screen */
 @media (max-height: 44rem) {
   .pondhome__note {
-    bottom: calc(var(--dock-h) + var(--dock-gap) + var(--space-sm));
+    bottom: calc(var(--dock-h) + var(--dock-gap) + var(--dock-hint, 0px) + var(--space-sm));
     gap: var(--space-xs);
     padding-top: var(--space-lg);
   }

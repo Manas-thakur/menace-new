@@ -195,5 +195,7 @@
 @media (min-width: 64rem) {
   :root {
     --dock-h: 4.6rem;
+    /* room kept above the dock for its scroll nudge (Navbar.css) */
+    --dock-hint: 2.9rem;
   }
 }
