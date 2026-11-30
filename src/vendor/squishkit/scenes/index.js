@@ -28,6 +28,9 @@ import { SCENES, SCENE_NAMES, seedFor } from './scenes.js';
 import { addActor, removeActor, pointer } from '../core/engine.js';
 import { attrNum, clamp, isBrowser, reducedMotion, style } from '../core/util.js';
 
+/* tensorman.me: a touch screen (a phone or tablet), for the lighter budgets below */
+const COARSE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+
 const Base = isBrowser ? HTMLElement : class {};
 
 export class SquishScene extends Base {
@@ -141,7 +144,9 @@ export class SquishScene extends Base {
     let p = clamp(attrNum(this, 'px', 4), 1, 16), w, h;
     const r = this.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    const full = !!this.full, dpr = Math.min(full ? 3 : 2, devicePixelRatio || 1);
+    /* tensorman.me: touch screens (phones) get a lighter budget, 2x and about a megapixel for a look */
+    const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    const full = !!this.full, dpr = Math.min(full && !coarse ? 3 : 2, devicePixelRatio || 1);
     if (full) {
       /* the same picture on any screen: about 270 rows at the default pixel size, each scene pixel a whole number of device pixels */
       const d = Math.max(1, Math.round(r.height * dpr / (270 * 4 / p)));
@@ -157,7 +162,7 @@ export class SquishScene extends Base {
          resolution, up to about 4 megapixels (a 4K screen is painted a little under and smoothed up) */
       const cw = w * p, ch = h * p;
       let k = this.lk === 'pixel' ? 1 / (p * dpr) : 1;
-      if (this.lk !== 'pixel') k = Math.min(1, Math.sqrt(4.2e6 / (cw * ch * dpr * dpr)));
+      if (this.lk !== 'pixel') k = Math.min(1, Math.sqrt((coarse ? 1.1e6 : 4.2e6) / (cw * ch * dpr * dpr)));
       this.cv.width = Math.round(cw * dpr * k); this.cv.height = Math.round(ch * dpr * k);
       this.cv.style.width = cw + 'px'; this.cv.style.height = ch + 'px';
       this.dpr = dpr * k;
@@ -188,7 +193,9 @@ export class SquishScene extends Base {
     if (still) { if (moving) this.drawFrame(); return; }
     this.t += dt * attrNum(this, 'speed', 1);
     this.acc += dt;
-    if (this.acc < (moving ? 1 / 40 : 1 / 20)) return;
+    /* tensorman.me: on touch screens the scroll-linked redraws run at 24 a second rather than 40 (a phone scrolling
+       is already busy), so a scroll never has to wait on the pond */
+    if (this.acc < (moving ? (COARSE ? 1 / 24 : 1 / 40) : 1 / 20)) return;
     this.acc = 0;
     this.drawFrame();
   }

@@ -53,6 +53,7 @@ export function Navbar() {
     const MORPH = 160;
     const still = prefersReducedMotion();
     let last = -1;
+    let pinAt = 0; // the bar's sticky top, measured with the rest (reading styles on every scroll frame costs)
     // each link's two widths, in px: as a tile (the tile and a little room) and as a word (the word and its padding)
     const measureWords = () => {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
@@ -69,7 +70,6 @@ export function Navbar() {
       if (name) name.style.setProperty('--nw', `${name.scrollWidth}px`);
     };
     const update = () => {
-      const pinAt = parseFloat(getComputedStyle(bar).top) || 0;
       const above = bar.getBoundingClientRect().top - pinAt; // how far it still has to go to pin
       let m = Math.min(1, Math.max(0, 1 - above / MORPH));
       if (still) m = m < 1 ? 0 : 1;
@@ -85,6 +85,7 @@ export function Navbar() {
       else delete bar.dataset.pinned;
     };
     const refresh = () => {
+      pinAt = parseFloat(getComputedStyle(bar).top) || 0;
       measureWords();
       last = -1;
       update();
@@ -376,8 +377,18 @@ export function Navbar() {
         <ul className="nav-sheet__list">
           {LINKS.map((l) => (
             <li key={l.id} className="nav-sheet__row">
-              <a href={`#${l.id}`} className="nav-sheet__link" onClick={go(l.id)} tabIndex={open ? 0 : -1}>
-                {l.label}
+              <a
+                href={`#${l.id}`}
+                className={`nav-sheet__link ${active === l.id ? 'is-active' : ''}`}
+                aria-current={active === l.id ? 'true' : undefined}
+                onClick={go(l.id)}
+                tabIndex={open ? 0 : -1}
+              >
+                {/* its app, the same as on the home screen and in the dock */}
+                <span className={`nav-sheet__icon navbar__link--${l.tone}`} aria-hidden="true">
+                  <DockIcon name={l.id} />
+                </span>
+                <span className="nav-sheet__word">{l.label}</span>
               </a>
             </li>
           ))}

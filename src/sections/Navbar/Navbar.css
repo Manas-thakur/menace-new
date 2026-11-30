@@ -23,7 +23,22 @@
   padding: 0.35rem calc(0.4rem + 0.35rem * var(--dock));
   border: 1px solid color-mix(in oklch, var(--color-cream) calc(14% + 20% * var(--dock)), transparent);
   border-radius: calc(1.5rem + 0.3rem * var(--morph));
-  /* as the dock, frosted glass (a pale wash over the blurred cover); as the navbar, the night pill */
+  color: var(--nav-ink);
+  box-shadow:
+    0 1px 0 color-mix(in oklch, var(--color-sheen) calc(8% + 30% * var(--dock)), transparent) inset,
+    0 18px 36px -18px color-mix(in oklch, var(--color-shadow) 90%, transparent);
+  font-family: var(--font-condensed);
+}
+
+/* the bar's surface: as the dock, frosted glass (a pale wash over the blurred cover); as the navbar, the night pill.
+ * It's a layer behind the bar rather than the bar's own background, because a backdrop-filter on the bar would make it
+ * the frame of everything fixed inside it, and the menu sheet would open inside the bar instead of over the screen. */
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
   background: color-mix(
     in oklch,
     color-mix(in oklch, var(--color-night) 92%, transparent) calc(var(--morph) * 100%),
@@ -31,11 +46,19 @@
   );
   -webkit-backdrop-filter: blur(22px) saturate(1.7);
   backdrop-filter: blur(22px) saturate(1.7);
-  color: var(--nav-ink);
-  box-shadow:
-    0 1px 0 color-mix(in oklch, var(--color-sheen) calc(8% + 30% * var(--dock)), transparent) inset,
-    0 18px 36px -18px color-mix(in oklch, var(--color-shadow) 90%, transparent);
-  font-family: var(--font-condensed);
+  pointer-events: none;
+}
+/* touch screens: no blur (it re-blurs the moving pond on every frame, which a phone feels), a deeper tint instead */
+@media (pointer: coarse) {
+  .navbar::before {
+    background: color-mix(
+      in oklch,
+      color-mix(in oklch, var(--color-night) 94%, transparent) calc(var(--morph) * 100%),
+      oklch(32% 0.04 205 / 0.72)
+    );
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* ── the name ── */
@@ -195,9 +218,12 @@
     scale 140ms var(--ease-out),
     translate 140ms var(--ease-out);
 }
-/* the icons stand on the glass: a faint reflection under each, only while it's the dock */
-.navbar[data-docked] .navbar__tile {
-  -webkit-box-reflect: below 2px linear-gradient(transparent 78%, oklch(100% 0 0 / 0.22));
+/* the icons stand on the glass: a faint reflection under each, only while it's the dock (and only with a mouse: on a
+ * phone it's a second copy of every icon to paint) */
+@media (hover: hover) and (pointer: fine) {
+  .navbar[data-docked] .navbar__tile {
+    -webkit-box-reflect: below 2px linear-gradient(transparent 78%, oklch(100% 0 0 / 0.22));
+  }
 }
 /* the object itself (DockIcons), filling the tile, and the old glossy arc over it */
 .navbar__art {
@@ -367,44 +393,114 @@
   inset: 0;
   z-index: 1;
   display: grid;
-  align-content: center;
+  align-content: start;
   gap: var(--space-lg);
-  padding: calc(var(--nav-h) + var(--space-lg)) var(--gutter) var(--space-lg);
-  background: var(--color-night);
+  padding: calc(var(--nav-bar-h) + var(--dock-gap) + var(--space-lg)) var(--gutter) var(--space-xl);
+  background:
+    radial-gradient(120% 60% at 100% 0%, color-mix(in oklch, var(--color-crimson-deep) 28%, transparent), transparent 60%),
+    var(--color-night);
   color: var(--color-cream);
   visibility: hidden;
   overflow-y: auto;
 }
+/* while the menu is open, the name stays over it, across from the close button */
+.navbar__brand {
+  position: relative;
+  z-index: 2;
+}
 .nav-sheet__list {
   position: relative;
   display: grid;
-  gap: 0.1em;
 }
 .nav-sheet__row {
   overflow: hidden;
+  border-bottom: 1px solid color-mix(in oklch, var(--color-cream) 10%, transparent);
 }
+/* a row: the section's app, then its name, big */
 .nav-sheet__link {
-  display: block;
-  font-weight: 900;
-  font-size: clamp(2.6rem, 12vw, 6rem);
-  line-height: 0.95;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.55rem 0.15rem;
   color: var(--color-cream);
-  white-space: nowrap;
-  text-shadow: 0.035em 0.035em 0 var(--color-crimson-deep);
+  -webkit-tap-highlight-color: transparent;
 }
-.nav-sheet__link:active {
+.nav-sheet__icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.6rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 23%;
+  background: radial-gradient(130% 100% at 50% 0%, color-mix(in oklch, var(--tile) 70%, white), var(--tile) 55%, color-mix(in oklch, var(--tile) 72%, black));
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.6),
+    0 1px 2px oklch(0% 0 0 / 0.3),
+    0 6px 12px -6px oklch(0% 0 0 / 0.6);
+}
+.nav-sheet__icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(150% 75% at 50% -18%, oklch(100% 0 0 / 0.42), oklch(100% 0 0 / 0.1) 62%, transparent 63%);
+}
+.nav-sheet__word {
+  font-weight: 900;
+  font-size: clamp(1.9rem, 9vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0.04em 0.04em 0 var(--color-crimson-deep);
+}
+/* the section you're in */
+.nav-sheet__link.is-active .nav-sheet__word {
   color: var(--color-saffron);
 }
+.nav-sheet__link.is-active::after {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--color-saffron);
+}
+.nav-sheet__link:active .nav-sheet__icon {
+  scale: 0.92;
+}
+.nav-sheet__link:active .nav-sheet__word {
+  color: var(--color-saffron);
+}
+.nav-sheet__link:focus-visible {
+  outline: 2px solid var(--color-saffron);
+  outline-offset: 2px;
+  border-radius: 0.6rem;
+}
+/* the way to write, and the résumé, as two pills */
 .nav-sheet__foot {
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-md);
-  color: var(--nav-dim);
-  font-family: var(--font-mono);
+  gap: var(--space-xs);
+  font-family: var(--font-condensed);
+  font-weight: 700;
   font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+}
+.nav-sheet__foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4em 1.1em;
+  border: 1.5px solid color-mix(in oklch, var(--color-cream) 30%, transparent);
+  border-radius: var(--radius-pill);
+  color: var(--color-cream);
+}
+.nav-sheet__foot a:last-child {
+  border-color: var(--color-saffron);
+  background: var(--color-saffron);
+  color: var(--color-ink);
 }
 
 @media (min-width: 64rem) {
@@ -457,8 +553,8 @@
     -webkit-tap-highlight-color: transparent;
   }
   .navbar__papp .navbar__slot {
-    width: clamp(3rem, 15vw, 3.6rem);
-    height: clamp(3rem, 15vw, 3.6rem);
+    width: 2.85rem;
+    height: 2.85rem;
   }
   .navbar__papp:active .navbar__tile {
     scale: 0.92;
@@ -475,7 +571,7 @@
   .navbar__papp.is-active::after {
     content: '';
     position: absolute;
-    bottom: -0.5rem;
+    bottom: -0.42rem;
     left: 50%;
     width: 4px;
     height: 4px;

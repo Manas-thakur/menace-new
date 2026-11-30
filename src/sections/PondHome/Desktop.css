@@ -592,9 +592,7 @@
     width: auto;
     border-color: color-mix(in oklch, var(--color-cream) 22%, transparent);
     border-radius: 1.35rem;
-    background: color-mix(in oklch, var(--color-night) 62%, transparent);
-    -webkit-backdrop-filter: blur(20px) saturate(1.6);
-    backdrop-filter: blur(20px) saturate(1.6);
+    background: color-mix(in oklch, var(--color-night) 84%, transparent);
   }
   .nowplaying .desk-window__bar {
     display: none;
@@ -631,7 +629,7 @@
   .desk-icon__app {
     position: relative;
     display: block;
-    width: clamp(3.1rem, 15vw, 3.6rem);
+    width: 3.1rem;
     aspect-ratio: 1;
     overflow: hidden;
     border-radius: 23%;

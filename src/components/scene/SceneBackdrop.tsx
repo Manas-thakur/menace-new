@@ -69,7 +69,9 @@ export function SceneBackdrop() {
         scene.orbitTo = [golden, night];
       }
     };
+    let scrolledAt = 0;
     const onScroll = () => {
+      scrolledAt = performance.now();
       if (!raf) raf = requestAnimationFrame(follow);
     };
 
@@ -84,6 +86,8 @@ export function SceneBackdrop() {
       const host = hostRef.current;
       const cv = scene?.shadowRoot?.querySelector('canvas');
       if (!host || !cv || !cv.width || !lookCtx || document.hidden) return;
+      // reading the pond back from the GPU stalls a frame: never while the page is moving
+      if (performance.now() - scrolledAt < 400) return;
       veilRGB ??= rgbOf(theme.veil.color, host);
       lookCtx.drawImage(cv, 0, 0, peek.width, peek.height);
       const d = lookCtx.getImageData(0, 0, peek.width, peek.height).data;
@@ -115,7 +119,7 @@ export function SceneBackdrop() {
       ro = new ResizeObserver(onScroll);
       ro.observe(document.body);
       follow();
-      adaptT = window.setInterval(adapt, 1000);
+      adaptT = window.setInterval(adapt, 2000);
       window.setTimeout(adapt, 400);
       sync();
       requestAnimationFrame(() => alive && setReady(true));

@@ -195,7 +195,7 @@
 /* phones and tablets: the dock on the cover is a phone's, four big app icons on glass */
 @media (max-width: 63.99rem) {
   :root {
-    --dock-h: 5.1rem;
+    --dock-h: 4.35rem;
   }
 }
 @media (min-width: 64rem) {
