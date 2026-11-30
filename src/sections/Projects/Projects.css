@@ -633,3 +633,56 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+
+/* ── Phones and tablets: one tidy stack ──
+ * the title and the radio, then the card with its controls on its bottom edge (as on desktop: the arrows straddle it,
+ * the count on a dark pill), the card barely tilted and the one behind it kept inside the screen. */
+@media (max-width: 63.99rem) {
+  .projects__stage {
+    --step: 2.9rem;
+    gap: var(--space-md);
+    padding-bottom: calc(var(--space-xl) + var(--step) / 2);
+  }
+  .projects__title {
+    font-size: clamp(2.8rem, 13vw, 4.5rem);
+  }
+  .projects__radio {
+    width: min(100%, 30rem);
+    justify-self: center;
+  }
+  .station-wrap {
+    width: min(100%, 36rem);
+    justify-self: center;
+  }
+  .station {
+    rotate: -0.6deg;
+  }
+  .station-wrap::before {
+    inset: 0;
+    rotate: 1.4deg;
+    translate: 0 0.4rem;
+  }
+  .station__body {
+    /* room for the controls on the bottom edge */
+    padding-bottom: calc(var(--step) / 2 + var(--space-sm));
+  }
+  .projects__controls {
+    position: absolute;
+    z-index: 4;
+    left: -0.4rem;
+    right: -0.4rem;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    translate: 0 50%;
+  }
+  .projects__step {
+    width: var(--step);
+  }
+  .projects__count {
+    padding: 0.35em 0.9em;
+    border-radius: var(--radius-pill);
+    background: var(--color-ink);
+    font-size: 0.95rem;
+  }
+}
