@@ -1,87 +1,21 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap';
 import { prefersReducedMotion } from '../../lib/motion';
 import { lockScroll, naturalTop, scrollToSection } from '../../lib/scroll';
 import { profile } from '../../data/profile';
 import { openResume } from '../../lib/resume';
+import { DockIcon } from './DockIcons';
 import './Navbar.css';
 
-/** the sections, each with the tile it wears in the dock on the cover: a colour and a little line icon */
-const LINKS: { id: string; label: string; tone: string; icon: ReactNode }[] = [
-  {
-    id: 'about',
-    label: 'About',
-    tone: 'saffron',
-    icon: (
-      <>
-        <circle cx="12" cy="8.5" r="3.5" />
-        <path d="M5 19.5c1.5-3.5 4-5 7-5s5.5 1.5 7 5" />
-      </>
-    ),
-  },
-  {
-    id: 'press',
-    label: 'Press',
-    tone: 'paper',
-    icon: (
-      <>
-        <path d="M4 6h12v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
-        <path d="M16 9h3v9a2 2 0 0 1-2 2h-3M7 9.5h6M7 12.5h6M7 15.5h4" />
-      </>
-    ),
-  },
-  {
-    id: 'work',
-    label: 'Work',
-    tone: 'crimson',
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="8" />
-        <circle cx="12" cy="12" r="2.5" />
-        <path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5" />
-      </>
-    ),
-  },
-  {
-    id: 'projects',
-    label: 'Projects',
-    tone: 'sky',
-    icon: (
-      <>
-        <rect x="3.5" y="8.5" width="17" height="11" rx="2" />
-        <path d="m7 8.5 9-4.5M6.5 12.5h4M6.5 15.5h4" />
-        <circle cx="15.5" cy="14" r="2.5" />
-      </>
-    ),
-  },
-  {
-    id: 'stack',
-    label: 'Stack',
-    tone: 'lotus',
-    icon: <path d="m12 4 8 4-8 4-8-4 8-4ZM4 12l8 4 8-4M4 16l8 4 8-4" />,
-  },
-  {
-    id: 'photos',
-    label: 'Photos',
-    tone: 'mint',
-    icon: (
-      <>
-        <path d="M4 8.5a2 2 0 0 1 2-2h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
-        <circle cx="12" cy="12.5" r="3.5" />
-      </>
-    ),
-  },
-  {
-    id: 'contact',
-    label: 'Contact',
-    tone: 'gold',
-    icon: (
-      <>
-        <rect x="3.5" y="6" width="17" height="12" rx="2" />
-        <path d="m4 7 8 6 8-6" />
-      </>
-    ),
-  },
+/** the sections, each with the colour of the tile its icon (DockIcons) sits on in the dock on the cover */
+const LINKS: { id: string; label: string; tone: string }[] = [
+  { id: 'about', label: 'About', tone: 'saffron' },
+  { id: 'press', label: 'Press', tone: 'paper' },
+  { id: 'work', label: 'Work', tone: 'crimson' },
+  { id: 'projects', label: 'Projects', tone: 'sky' },
+  { id: 'stack', label: 'Stack', tone: 'lotus' },
+  { id: 'photos', label: 'Photos', tone: 'mint' },
+  { id: 'contact', label: 'Contact', tone: 'gold' },
 ];
 
 export function VinylMark({ className = '' }: { className?: string }) {
@@ -358,9 +292,7 @@ export function Navbar() {
                 {/* the dock's tile, and the name it shows above it there; the word itself in the navbar */}
                 <span className="navbar__slot" aria-hidden="true">
                   <span className="navbar__tile">
-                    <svg viewBox="0 0 24 24" focusable="false">
-                      {l.icon}
-                    </svg>
+                    <DockIcon name={l.id} />
                   </span>
                 </span>
                 <span className="navbar__tip" aria-hidden="true">
@@ -378,10 +310,7 @@ export function Navbar() {
       <a className="navbar__cta" href={profile.links.resume} target="_blank" rel="noreferrer" inert={open} onClick={(e) => openResume(e)}>
         <span className="navbar__slot" aria-hidden="true">
           <span className="navbar__tile navbar__tile--cv">
-            <svg viewBox="0 0 24 24" focusable="false">
-              <path d="M7 3h7l4 4v14H7Z" />
-              <path d="M14 3v4h4M9.5 11.5h6M9.5 14.5h6M9.5 17.5h4" />
-            </svg>
+            <DockIcon name="resume" />
           </span>
         </span>
         <span className="navbar__tip" aria-hidden="true">
