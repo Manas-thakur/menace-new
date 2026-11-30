@@ -1,5 +1,10 @@
 import type { CSSProperties } from 'react';
 import { photos, photoSrc } from '../../data/photos';
+
+/* the ring's chips are small: the 220px file is plenty on a phone (and for most chips on a laptop), the 640px one
+ * where a chip is drawn large; the lightbox has its own big file */
+const srcSet = (slug: string) => `${photoSrc(slug, 'xs')} 220w, ${photoSrc(slug, 'sm')} 640w`;
+const CHIP_SIZES = '(max-width: 63.99rem) 64px, 120px';
 import { noise } from './geometry';
 import { preloadLarge } from './large';
 
@@ -70,9 +75,9 @@ export function Prints({ setRef, tabIndexFor, hiddenFor, onActivate, onFocusPrin
             <span className="pr__paper" aria-hidden="true" />
             <span className="pr__card" aria-hidden="true" />
             <span className="pr__img">
-              <img src={photoSrc(ph.slug, 'sm')} width={640} height={640} alt="" loading="lazy" decoding="async" />
+              <img src={photoSrc(ph.slug, 'sm')} srcSet={srcSet(ph.slug)} sizes={CHIP_SIZES} width={640} height={640} alt="" loading="lazy" decoding="async" />
               <span className="pr__neg" aria-hidden="true">
-                <img src={photoSrc(ph.slug, 'sm')} width={640} height={640} alt="" loading="lazy" decoding="async" />
+                <img src={photoSrc(ph.slug, 'sm')} srcSet={srcSet(ph.slug)} sizes={CHIP_SIZES} width={640} height={640} alt="" loading="lazy" decoding="async" />
               </span>
               <span className="pr__dev" aria-hidden="true" />
             </span>

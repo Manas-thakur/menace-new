@@ -104,7 +104,7 @@ export function Work({ index }: SectionProps) {
           {/* the sleeve, with the record sliding out of it */}
           <div className={`player player--${tone}`} id={panelId} aria-live="polite">
             <div key={`disc-${s.id}`} className="player__disc" aria-hidden="true">
-              <div className="player__vinyl">
+              <div className="player__vinyl loop">
                 <span className="player__label">
                   <span className="player__no">{num(pick)}</span>
                   <span className="player__hole" />
@@ -166,7 +166,7 @@ export function Work({ index }: SectionProps) {
                     >
                       <span className="track__no" aria-hidden="true">
                         {on ? (
-                          <span className="track__eq">
+                          <span className="track__eq loop">
                             <i />
                             <i />
                             <i />

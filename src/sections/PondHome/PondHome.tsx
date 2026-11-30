@@ -12,6 +12,7 @@ import { useReveal } from '../Hero/useReveal';
 import { theme } from '../../themes';
 import { DesktopIcons, MenuBar, NowPlaying } from './Desktop';
 import { GitHubWidget, PhotoStack } from './Widgets';
+import { useMedia } from '../../lib/media';
 import './PondHome.css';
 
 /* Side A — मानस, the mind, the same word as the lake Mānasarovar: so the home page is a pond.
@@ -36,6 +37,9 @@ export function PondHome({ index }: SectionProps) {
   const [introDone, setIntroDone] = useState(() => !intro);
   const [poem, setPoem] = useState(false);
   const time = useLocalTime(profile.timeZone);
+  // the widgets only where they're shown (Widgets.css): hidden, they'd still fetch GitHub and cycle photos
+  const widgets = useMedia('(min-width: 75rem) and (min-height: 40rem)');
+  const prints = useMedia('(min-width: 88rem) and (min-height: 50rem)');
   const { sky } = useDelhiSky();
 
   // Deep cut 01 — rest on the name (or tap it): Manas turns to मानस and says what it means.
@@ -80,10 +84,12 @@ export function PondHome({ index }: SectionProps) {
         <DesktopIcons />
         <NowPlaying />
         {/* live GitHub beside the icons, a stack of instant prints under it */}
-        <div className="desk-widgets">
-          <GitHubWidget />
-          <PhotoStack />
-        </div>
+        {widgets && (
+          <div className="desk-widgets">
+            <GitHubWidget />
+            {prints && <PhotoStack />}
+          </div>
+        )}
 
         {/* A note pinned over the pond: taped card, a sticky note, pencil marks in the margin. */}
         <div className="pondhome__note">

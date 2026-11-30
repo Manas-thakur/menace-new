@@ -14,8 +14,11 @@
   width: auto;
   height: auto;
   opacity: 0;
-  filter: blur(calc(var(--veil, 0) * var(--veil-blur, 0px)));
   transition: opacity 700ms var(--ease-out);
+}
+/* only a theme that blurs pays for the filter */
+.scene-backdrop.has-blur squish-scene {
+  filter: blur(calc(var(--veil, 0) * var(--veil-blur, 0px)));
 }
 .scene-backdrop.is-ready squish-scene {
   opacity: 1;

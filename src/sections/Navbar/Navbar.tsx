@@ -69,8 +69,11 @@ export function Navbar() {
       const name = bar.querySelector<HTMLElement>('.navbar__name');
       if (name) name.style.setProperty('--nw', `${name.scrollWidth}px`);
     };
+    // where the bar sits in the page while it's docked (the section before it, less the margin that pulls it up onto
+    // the cover's edge): measured with the layout, so a scroll frame only reads the scroll position
+    let restAt = 0;
     const update = () => {
-      const above = bar.getBoundingClientRect().top - pinAt; // how far it still has to go to pin
+      const above = restAt - window.scrollY - pinAt; // how far it still has to go to pin
       let m = Math.min(1, Math.max(0, 1 - above / MORPH));
       if (still) m = m < 1 ? 0 : 1;
       m = Math.round(m * 1000) / 1000;
@@ -85,7 +88,9 @@ export function Navbar() {
       else delete bar.dataset.pinned;
     };
     const refresh = () => {
-      pinAt = parseFloat(getComputedStyle(bar).top) || 0;
+      const cs = getComputedStyle(bar);
+      pinAt = parseFloat(cs.top) || 0;
+      restAt = naturalTop(bar) + (parseFloat(cs.marginTop) || 0);
       measureWords();
       last = -1;
       update();

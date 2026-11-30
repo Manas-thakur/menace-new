@@ -55,6 +55,13 @@ export function SceneBackdrop() {
       const el = document.getElementById(id);
       return el ? el.getBoundingClientRect().top + window.scrollY : Infinity;
     };
+    // where Photos and Contact start, measured when the layout changes rather than on every scroll frame (reading
+    // a position there makes the browser lay the page out again, each frame)
+    const tops = { photos: Infinity, contact: Infinity };
+    const measure = () => {
+      tops.photos = top('photos');
+      tops.contact = top('contact');
+    };
     const follow = () => {
       raf = 0;
       if (!scene) return;
@@ -64,8 +71,10 @@ export function SceneBackdrop() {
       hostRef.current?.style.setProperty('--veil', ease(vh * 0.08, vh * 0.55, y).toFixed(3));
       if (drift && !prefersReducedMotion()) scene.driftTo = (y / vh) * DRIFT;
       if (dayCycle) {
-        const golden = ease(top('photos') - vh * 1.5, top('photos'), y);
-        const night = ease(top('contact') - vh * 1.3, top('contact') - vh * 0.2, y);
+        // the sections arrive a moment after load: until both are there, look again
+        if (tops.photos === Infinity || tops.contact === Infinity) measure();
+        const golden = ease(tops.photos - vh * 1.5, tops.photos, y);
+        const night = ease(tops.contact - vh * 1.3, tops.contact - vh * 0.2, y);
         scene.orbitTo = [golden, night];
       }
     };
@@ -73,6 +82,10 @@ export function SceneBackdrop() {
     const onScroll = () => {
       scrolledAt = performance.now();
       if (!raf) raf = requestAnimationFrame(follow);
+    };
+    const onLayout = () => {
+      measure();
+      onScroll();
     };
 
     /* the veil looks at the scene (a small, softened copy of it, the way the blur sees it) and sets its own
@@ -114,12 +127,15 @@ export function SceneBackdrop() {
       hostRef.current.appendChild(scene);
       document.addEventListener('visibilitychange', sync);
       window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll, { passive: true });
+      window.addEventListener('resize', onLayout, { passive: true });
       // the sections arrive one by one and change the page's length: measure again whenever it does
-      ro = new ResizeObserver(onScroll);
+      ro = new ResizeObserver(onLayout);
       ro.observe(document.body);
+      measure();
       follow();
-      adaptT = window.setInterval(adapt, 2000);
+      // the veil's look at the pond reads the picture back from the GPU, which stalls a phone: there it looks once,
+      // with a mouse it keeps an eye on it
+      if (!window.matchMedia('(pointer: coarse)').matches) adaptT = window.setInterval(adapt, 2000);
       window.setTimeout(adapt, 400);
       sync();
       requestAnimationFrame(() => alive && setReady(true));
@@ -131,7 +147,7 @@ export function SceneBackdrop() {
       cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onLayout);
       scene?.remove();
     };
   }, []);
@@ -139,7 +155,7 @@ export function SceneBackdrop() {
   return (
     <div
       ref={hostRef}
-      className={`scene-backdrop ${ready ? 'is-ready' : ''}`}
+      className={`scene-backdrop ${ready ? 'is-ready' : ''} ${theme.veil.blur > 0 ? 'has-blur' : ''}`}
       style={
         {
           background: theme.scene.base,

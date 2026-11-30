@@ -181,12 +181,14 @@ export function Stage({ view, reduced, entered, onView, onOpen }: StageProps) {
 
   /* Layers only while moving: promote the prints while any of them is tweening or
    * swinging, and release them ~200 ms after everything settles so Chrome redraws
-   * each print sharp at the size it actually came to rest at. */
+   * each print sharp at the size it actually came to rest at. The check runs on GSAP's ticker only while the stage
+   * is on screen: registered all the time, it kept GSAP's frame loop awake on every other section too. */
   useEffect(() => {
     let moving = false;
     let quietSince = 0;
+    let box: HTMLElement | null = null;
     const tick = () => {
-      const box = stageRef.current?.querySelector<HTMLElement>('.dr-prints');
+      box ??= stageRef.current?.querySelector<HTMLElement>('.dr-prints') ?? null;
       if (!box) return;
       const now = swings.running || prints.current.some((el) => el && gsap.isTweening(el));
       if (now) {
@@ -203,8 +205,23 @@ export function Stage({ view, reduced, entered, onView, onOpen }: StageProps) {
         }
       }
     };
-    gsap.ticker.add(tick);
-    return () => gsap.ticker.remove(tick);
+    let on = false;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !on) {
+        on = true;
+        gsap.ticker.add(tick);
+      } else if (!entry.isIntersecting && on) {
+        on = false;
+        gsap.ticker.remove(tick);
+        box?.classList.remove('is-moving');
+        moving = false;
+      }
+    });
+    if (stageRef.current) io.observe(stageRef.current);
+    return () => {
+      io.disconnect();
+      gsap.ticker.remove(tick);
+    };
   }, [swings]);
   useEffect(() => {
     if (reduced) {

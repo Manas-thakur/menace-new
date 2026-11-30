@@ -6,6 +6,5 @@ export default defineConfig({
   server: { strictPort: true },
   build: {
     target: 'es2022',
-    cssCodeSplit: false,
   },
 });
