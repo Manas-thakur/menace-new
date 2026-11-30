@@ -72,6 +72,18 @@
 .pondhome__sticky-head {
   color: var(--color-maroon);
 }
+/* Ocally with its mark, kept together on one line */
+.pondhome__sticky-org {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+  white-space: nowrap;
+}
+.pondhome__sticky-org img {
+  width: 0.9em;
+  height: 0.9em;
+  translate: 0 0.04em;
+}
 .pondhome__sticky-time {
   margin-top: 0.2em;
   font-size: var(--text-sm);

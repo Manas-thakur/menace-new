@@ -112,7 +112,11 @@ An alternative first page, kept whole in **`src/sections/Lake/`** and viewable a
 
 ## Spotify: the desktop's now-playing widget
 
-The now-playing window on the cover shows what Manas is listening to on Spotify (the song on now, with its cover and live progress, or the last one played), each linked to Spotify. It comes from `api/now-playing.js`, a Vercel serverless function that keeps the keys on the server, and is cached for 30 seconds. Until the keys are set, and in `npm run dev` (which doesn't run Vercel functions; use `vercel dev` to), the widget shows Side A instead.
+The now-playing window on the cover shows what Manas is listening to on Spotify: the song on now (or the last one played) with its cover, artists, album and year, its elapsed and total time by a live bar, a ×N tally when it's on repeat today, and the public playlist, artist or Liked Songs it's playing from in the title bar. Under a fold, "Before this" lists the three songs before it, and his profile (photo and name) sits beside it; the green logo opens the profile too. The songs link to Spotify. On phones the widget keeps to the song, its artists and its time, and on desktops under 56rem tall the fold is left out (it would run into the note); it opens by default from 62rem.
+
+It comes from `api/now-playing.js`, a Vercel serverless function that keeps the keys on the server. It asks Spotify for the song playing, the last 20 plays and the profile side by side, reuses its access token for the hour, and remembers profile and playlist names while it stays warm; anything past the song itself is left out if Spotify won't give it (a private playlist's name is never shown). The answer is cached at the edge for 4 seconds. The page asks every 10 seconds while a song plays, again just after it should end, every 30 seconds when nothing plays, and at once when the tab comes back; it puts the song's position forward by the cached copy's `Age`, and drops an answer older than the one it shows, so the bar doesn't jump back.
+
+Until the keys are set, and in `npm run dev` (which doesn't run Vercel functions; use `vercel dev` to), the widget shows Side A instead.
 
 To switch it on, once:
 

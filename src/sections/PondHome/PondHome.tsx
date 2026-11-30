@@ -99,7 +99,13 @@ export function PondHome({ index }: SectionProps) {
 
           <aside className="pondhome__sticky" aria-label="Right now">
             <span className="pondhome__sticky-head">right now →</span>
-            <span>AI infra &amp; agent harnesses at Ocally</span>
+            <span>
+              AI infra &amp; agent harnesses at{' '}
+              <span className="pondhome__sticky-org">
+                <img src="/logos/ocally.svg" alt="" width="16" height="16" decoding="async" />
+                Ocally
+              </span>
+            </span>
             <span className="pondhome__sticky-time">
               Delhi {time} <span aria-hidden="true">{SKY_MARK[sky]}</span>
             </span>
