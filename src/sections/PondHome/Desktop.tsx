@@ -9,15 +9,14 @@ import {
   type ReactNode,
 } from 'react';
 import { scrollToSection } from '../../lib/scroll';
-import { prefersReducedMotion } from '../../lib/motion';
 import { siSpotify } from 'simple-icons';
-import { profile, stations } from '../../data/profile';
+import { profile } from '../../data/profile';
 import './Desktop.css';
 
 /* The cover is a desktop: the pond is its wallpaper, the navbar its dock on the bottom edge (Navbar.css), the note
  * pinned to it a widget. This adds the rest of a desktop: a menu bar across the top (the monogram, the app's menus, a
  * live clock in Delhi, wifi and battery); icons down the right, folders and files that open the sections, and a trash;
- * a terminal window that types out who he is; a now-playing widget for Side A. With a mouse, the icons and windows can
+ * a now-playing widget for Side A. With a mouse, the icons and windows can
  * be dragged about the desktop (a drag that moves is not a click); on touch they stay put, so a swipe still scrolls.
  * On phones the menu bar is a status bar and the icons sit in a row under it; the windows are for bigger screens. */
 
@@ -264,7 +263,7 @@ export function DesktopIcons() {
 /* ── Windows ─────────────────────────────────────────── */
 
 /** a window on the desktop: three lights and a title on a bar you can drag it by */
-function DeskWindow({ title, className, children }: { title: string; className: string; children: ReactNode }) {
+export function DeskWindow({ title, className, children }: { title: string; className: string; children: ReactNode }) {
   const d = useDrag();
   return (
     <section className={`desk-window ${className}`} style={d.style} data-dragging={d.dragging || undefined} aria-label={title}>
@@ -278,60 +277,6 @@ function DeskWindow({ title, className, children }: { title: string; className: 
       </div>
       {children}
     </section>
-  );
-}
-
-type Line = { cmd: string; out: string };
-const PROMPT = 'manas@pond ~ %';
-const LINES: Line[] = [
-  { cmd: 'whoami', out: 'AI engineer at Ocally · Delhi NCR' },
-  { cmd: 'ls projects/', out: stations.map((s) => s.name.toLowerCase().replace(/\s+/g, '-')).join('  ') },
-  { cmd: 'cat now.txt', out: 'Building AI infra & agent harnesses.' },
-];
-
-/** a terminal that types out who he is, a command at a time */
-export function Terminal() {
-  const still = useMemo(() => prefersReducedMotion(), []);
-  // how far the typing has got: the line, and the characters of its command
-  const [at, setAt] = useState(() => (still ? { line: LINES.length, ch: 0 } : { line: 0, ch: 0 }));
-  useEffect(() => {
-    if (at.line >= LINES.length) return;
-    const cmd = LINES[at.line].cmd;
-    const first = at.line === 0 && at.ch === 0;
-    const id = window.setTimeout(
-      () => setAt(at.ch < cmd.length ? { line: at.line, ch: at.ch + 1 } : { line: at.line + 1, ch: 0 }),
-      first ? 1400 : at.ch < cmd.length ? 55 + Math.random() * 60 : 650
-    );
-    return () => window.clearTimeout(id);
-  }, [at]);
-
-  return (
-    <DeskWindow title="Terminal — zsh" className="terminal">
-      <div className="terminal__screen">
-        {/* the whole of it for a screen reader, at once */}
-        <p className="visually-hidden">
-          {LINES.map((l) => `${l.cmd}: ${l.out}.`).join(' ')}
-        </p>
-        <div aria-hidden="true">
-          {LINES.map((l, i) =>
-            i > at.line ? null : (
-              <div key={l.cmd}>
-                <p>
-                  <span className="terminal__prompt">{PROMPT}</span> {i < at.line ? l.cmd : l.cmd.slice(0, at.ch)}
-                  {i === at.line && <span className="terminal__caret" />}
-                </p>
-                {i < at.line && <p className="terminal__out">{l.out}</p>}
-              </div>
-            )
-          )}
-          {at.line >= LINES.length && (
-            <p>
-              <span className="terminal__prompt">{PROMPT}</span> <span className="terminal__caret" />
-            </p>
-          )}
-        </div>
-      </div>
-    </DeskWindow>
   );
 }
 

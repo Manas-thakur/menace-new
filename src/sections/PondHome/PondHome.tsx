@@ -10,7 +10,8 @@ import { discover } from '../../lib/deep';
 import { useDelhiSky, type Sky } from '../../lib/delhiSky';
 import { useReveal } from '../Hero/useReveal';
 import { theme } from '../../themes';
-import { DesktopIcons, MenuBar, NowPlaying, Terminal } from './Desktop';
+import { DesktopIcons, MenuBar, NowPlaying } from './Desktop';
+import { CodingWidget, GitHubWidget, PhotoFrame } from './Widgets';
 import './PondHome.css';
 
 /* Side A — मानस, the mind, the same word as the lake Mānasarovar: so the home page is a pond.
@@ -86,7 +87,12 @@ export function PondHome({ index }: SectionProps) {
         <MenuBar />
         <DesktopIcons />
         <NowPlaying />
-        <Terminal />
+        {/* live GitHub and coding time, stacked beside the icons; a photo frame low in the middle */}
+        <div className="desk-widgets">
+          <GitHubWidget />
+          <CodingWidget />
+        </div>
+        <PhotoFrame />
 
         {/* A note pinned over the pond: taped card, a sticky note, pencil marks in the margin. */}
         <div className="pondhome__note">

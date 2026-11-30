@@ -202,8 +202,7 @@
   .desk-icon[data-said] .desk-icon__glyph,
   .nowplaying__disc,
   .nowplaying__bar i,
-  .nowplaying__eq i,
-  .terminal__caret {
+  .nowplaying__eq i {
     animation: none;
   }
 }
@@ -311,39 +310,6 @@
   font: 600 0.8rem / 1 var(--font-condensed);
   letter-spacing: 0.04em;
   text-align: center;
-}
-
-/* the terminal, top middle of the desktop */
-.terminal {
-  top: calc(1.9rem + clamp(1rem, 3svh, 2rem));
-  right: 9rem;
-  width: min(27rem, 32vw);
-}
-.terminal__screen {
-  min-height: 9.6rem;
-  padding: 0.7rem 0.85rem 0.85rem;
-  font: 400 0.8rem / 1.5 var(--font-mono);
-}
-.terminal__prompt {
-  color: oklch(78% 0.15 145);
-}
-.terminal__out {
-  margin-bottom: 0.35rem;
-  color: var(--color-saffron);
-}
-.terminal__caret {
-  display: inline-block;
-  width: 0.55em;
-  height: 1.05em;
-  margin-left: 1px;
-  vertical-align: -0.18em;
-  background: var(--color-cream);
-  animation: desk-caret 1s steps(1) infinite;
-}
-@keyframes desk-caret {
-  50% {
-    opacity: 0;
-  }
 }
 
 /* now playing, top left of the desktop, above the note */
@@ -559,18 +525,7 @@
   fill: currentColor;
 }
 
-/* windows only where there's room for them beside the note and the icons */
-@media (min-width: 75rem) and (min-height: 40rem) {
-  .terminal {
-    display: block;
-  }
-}
-@media (min-width: 75rem) and (max-height: 53.99rem) {
-  /* the icons run to two columns: the terminal moves over */
-  .terminal {
-    right: 15.5rem;
-  }
-}
+/* the window only where there's room for it above the note */
 @media (min-width: 64rem) and (min-height: 52rem) {
   .nowplaying {
     display: block;

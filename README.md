@@ -32,7 +32,7 @@ All facts live in **`src/data/profile.ts`** — roles, projects, press clippings
 | # | Drawer | Idea | Signature motion |
 |---|---|---|---|
 | 0 | Cover — *Side A* | मानस is the mind, the same word as the lake Mānasarovar: so the home page is a pond. Squishkit's Lily pond, full bleed, in its doodle look, with one quiet plate: the name, the line, the way in | Koi glide under the pads, a frog sits, dragonflies hover; touch the water and Bashō's old pond surfaces |
-| — | Desktop & dock | The cover is a desktop with the pond as its wallpaper: a menu bar across the top (monogram, menus, a live Delhi clock, wifi, battery), folder and file icons down the right that open the sections and the résumé, and a trash (in a row under a status bar on phones); on bigger screens a terminal that types out who he is and a now-playing window showing what he's listening to on Spotify (see Spotify below); and the navbar as its dock on the bottom edge | With a mouse, drag the icons and windows anywhere on the desktop (a drag isn't a click); the trash rattles and says it's empty; the dock scrolls up with the page and pins at the top as the navbar; circular-reveal menu on phones |
+| — | Desktop & dock | The cover is a desktop with the pond as its wallpaper: a menu bar across the top (monogram, menus, a live Delhi clock, wifi, battery), folder and file icons down the right that open the sections and the résumé, and a trash (in a row under a status bar on phones); on bigger screens widgets: now playing on Spotify, his live GitHub (contribution graph, the year's total, his latest push), coding time this week from WakaTime, and a photo frame turning through his photographs (see Spotify and Live widgets below); and the navbar as its dock on the bottom edge | With a mouse, drag the icons and windows anywhere on the desktop (a drag isn't a click); the trash rattles and says it's empty; the dock scrolls up with the page and pins at the top as the navbar; circular-reveal menu on phones |
 | 1 | About | Laptop-lid sticker wall + "Think. Use tools. Finish the job." | Stickers slap on; draggable |
 | 2 | Press — *The Kulhad Times* | Real newspaper clippings of wins and milestones: yellowed newsprint with scissor-cut edges, the page's running head, a serif headline and deck, a dateline, and his own photos from his posts on X printed in halftone (in `public/press`), each linked back to its post | Clippings pop in, tape sticks; chai pours into a kulhad |
 | 3 | Work — *Side A* | One screen, the other side of Contact's record: a tracklist with a track for every place he's worked, A1 (where it began) to now, beside the selected track's sleeve: the place's own logo (in `public/logos`, from its official site; a lettered badge where there is none), the role, the dates and what was done | Pick a track (or walk the list with the arrow keys) and the record slides out of its sleeve and spins; A1's sleeve carries the "where it began" stamp (deep cut 05) |
@@ -119,6 +119,13 @@ To switch it on, once:
    `$env:SPOTIFY_CLIENT_ID="…"; $env:SPOTIFY_CLIENT_SECRET="…"; node scripts/spotify-token.mjs`
    Open the link it prints, allow it (it can only read what you're playing and played last), and it prints `SPOTIFY_REFRESH_TOKEN=…`.
 3. In Vercel → the project → Settings → Environment Variables, add `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN`, then redeploy.
+
+## Live widgets: GitHub and coding time
+
+- **GitHub** (`api/github.js`) needs no keys: it reads the contribution calendar from the public profile page and the latest push from the public events feed, cached for 10 minutes. Optionally add a `GITHUB_TOKEN` in Vercel for a higher rate limit.
+- **Coding this week** (`api/wakatime.js`) shows hours and top languages from [WakaTime](https://wakatime.com). It stays off the desktop until it has a key. To switch it on: make a free WakaTime account, install its plugin in your editor (VS Code, Cursor, JetBrains…), copy your secret API key from [wakatime.com/settings/api-key](https://wakatime.com/settings/api-key), add it in Vercel → the menace-new project → Settings → Environment Variables as `WAKATIME_API_KEY`, and redeploy. Stats fill in as you code.
+
+Both, like Spotify, only run on Vercel (or `vercel dev`), not in `npm run dev`.
 
 ## Structure
 

@@ -1,0 +1,301 @@
+/* The desktop's other widgets (Widgets.tsx): GitHub and coding time stacked at the top right beside the icons, a
+ * photo frame low in the middle. Windows like the rest (Desktop.css); here only their insides and their places. */
+
+/* ── where they sit ── */
+.desk-widgets {
+  position: absolute;
+  top: calc(1.9rem + clamp(1rem, 3svh, 2rem));
+  right: 9rem;
+  z-index: 2;
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.desk-widgets > .desk-window {
+  position: relative;
+  display: block;
+}
+.photow {
+  left: calc(var(--gutter) + 36rem);
+  bottom: calc(var(--dock-h) + var(--dock-gap) + 2.75rem);
+  width: 14rem;
+}
+/* only where there's room beside the note and the icons */
+@media (min-width: 75rem) and (min-height: 40rem) {
+  .desk-widgets {
+    display: flex;
+  }
+}
+@media (min-width: 75rem) and (max-height: 53.99rem) {
+  /* the icons run to two columns: the widgets move over */
+  .desk-widgets {
+    right: 15.5rem;
+  }
+}
+@media (min-width: 88rem) and (min-height: 50rem) {
+  .photow {
+    display: block;
+  }
+}
+
+/* ── GitHub ── */
+.ghw {
+  width: 20.5rem;
+}
+.ghw__body {
+  position: relative;
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.8rem 0.85rem 0.85rem;
+}
+.ghw__grid {
+  display: flex;
+  gap: 3px;
+}
+.ghw__week {
+  display: grid;
+  grid-template-rows: repeat(7, 11px);
+  gap: 3px;
+}
+.ghw__grid i,
+.ghw__legend i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: color-mix(in oklch, var(--color-cream) 9%, transparent);
+}
+:is(.ghw__grid, .ghw__legend) i[data-l='1'] {
+  background: #0e4429;
+}
+:is(.ghw__grid, .ghw__legend) i[data-l='2'] {
+  background: #006d32;
+}
+:is(.ghw__grid, .ghw__legend) i[data-l='3'] {
+  background: #26a641;
+}
+:is(.ghw__grid, .ghw__legend) i[data-l='4'] {
+  background: #39d353;
+}
+.ghw__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.ghw__total {
+  color: color-mix(in oklch, var(--color-cream) 80%, transparent);
+  font: 500 0.82rem / 1.2 var(--font-condensed);
+  letter-spacing: 0.02em;
+}
+.ghw__total b {
+  color: var(--color-cream);
+  font: 800 1.15rem / 1 var(--font-condensed);
+}
+.ghw__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: color-mix(in oklch, var(--color-cream) 62%, transparent);
+  font: 400 0.62rem / 1 var(--font-mono);
+}
+.ghw__legend i {
+  width: 9px;
+  height: 9px;
+}
+.ghw__push {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid color-mix(in oklch, var(--color-cream) 12%, transparent);
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--color-cream) 5%, transparent);
+  color: color-mix(in oklch, var(--color-cream) 82%, transparent);
+  text-decoration: none;
+  transition: border-color var(--dur-short) var(--ease-out);
+}
+.ghw__push:hover,
+.ghw__push:focus-visible {
+  border-color: #26a641;
+}
+.ghw__push-head {
+  font: 500 0.8rem / 1.2 var(--font-condensed);
+  letter-spacing: 0.02em;
+}
+.ghw__push-head b {
+  color: var(--color-cream);
+}
+.ghw__branch {
+  margin-left: 0.35em;
+  padding: 0.05em 0.4em;
+  border-radius: 4px;
+  background: color-mix(in oklch, #26a641 25%, transparent);
+  color: oklch(85% 0.12 150);
+  font: 400 0.7rem / 1.3 var(--font-mono);
+}
+.ghw__msg {
+  overflow: hidden;
+  color: color-mix(in oklch, var(--color-cream) 70%, transparent);
+  font: 400 0.72rem / 1.3 var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ghw__profile {
+  position: absolute;
+  top: -1.55rem;
+  right: 0.7rem;
+  display: grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--color-cream);
+  opacity: 0.8;
+}
+.ghw__profile:hover,
+.ghw__profile:focus-visible {
+  opacity: 1;
+}
+.ghw__mark {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+/* ── Coding this week ── */
+.codew {
+  width: 20.5rem;
+}
+.codew__body {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.8rem 0.85rem 0.75rem;
+}
+.codew__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: color-mix(in oklch, var(--color-cream) 72%, transparent);
+  font: 400 0.7rem / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.codew__total b {
+  color: var(--color-cream);
+  font: 800 1.35rem / 1 var(--font-condensed);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.codew__langs {
+  display: grid;
+  gap: 0.4rem;
+}
+.codew__langs li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 2.4rem;
+  align-items: center;
+  gap: 0.55rem;
+  color: color-mix(in oklch, var(--color-cream) 85%, transparent);
+  font: 500 0.8rem / 1 var(--font-condensed);
+}
+.codew__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.codew__bar {
+  height: 5px;
+  border-radius: 5px;
+  background: color-mix(in oklch, var(--color-cream) 12%, transparent);
+  overflow: hidden;
+}
+.codew__bar i {
+  display: block;
+  width: var(--p);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+}
+.codew__pct {
+  text-align: right;
+  font: 400 0.7rem / 1 var(--font-mono);
+}
+.codew__src {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: color-mix(in oklch, var(--color-cream) 60%, transparent);
+  font: 400 0.65rem / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.codew__mark {
+  width: 0.85rem;
+  height: 0.85rem;
+  fill: currentColor;
+}
+
+/* ── Photo frame ── */
+.photow__frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: oklch(14% 0.01 60);
+}
+.photow__frame:focus-visible {
+  outline: 2px solid var(--color-saffron);
+  outline-offset: -3px;
+}
+.photow__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: photow-in 900ms var(--ease-out) both;
+  transition: scale 600ms var(--ease-out);
+}
+.photow__img--under {
+  animation: none;
+}
+@keyframes photow-in {
+  from {
+    opacity: 0;
+    scale: 1.04;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .photow__frame:hover .photow__img:not(.photow__img--under) {
+    scale: 1.04;
+  }
+}
+.photow__cap {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1.6rem 0.65rem 0.5rem;
+  background: linear-gradient(transparent, oklch(10% 0.01 60 / 0.8));
+  color: var(--color-cream);
+  font: 500 0.74rem / 1.2 var(--font-condensed);
+  letter-spacing: 0.02em;
+}
+.photow__cap > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.photow__date {
+  flex-shrink: 0;
+  color: color-mix(in oklch, var(--color-cream) 72%, transparent);
+  font: 400 0.65rem / 1.2 var(--font-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photow__img {
+    animation: none;
+    transition: none;
+  }
+}
