@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { SectionProps } from '../../App';
 import { Drawer } from '../../components/primitives/Drawer';
-import { gsap, SplitText, useGSAP } from '../../lib/gsap';
+import { gsap, useGSAP } from '../../lib/gsap';
+import { SplitText } from '../../lib/split';
 import { flags, prefersReducedMotion } from '../../lib/motion';
 import { scrollToSection } from '../../lib/scroll';
 import { profile } from '../../data/profile';

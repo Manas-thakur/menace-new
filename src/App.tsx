@@ -7,6 +7,7 @@ import { Kit } from './components/primitives/Kit';
 import { PondHome } from './sections/PondHome/PondHome';
 import { SceneBackdrop } from './components/scene/SceneBackdrop';
 import { INTRO_DONE } from './lib/intro';
+import { SECTION_NEEDED, SECTIONS_CHANGED } from './lib/sections';
 import { Navbar } from './sections/Navbar/Navbar';
 import { LinerNotes } from './components/deep/LinerNotes';
 import { ResumeViewer } from './components/resume/ResumeViewer';
@@ -76,11 +77,10 @@ function useSections(ids: string[]) {
 }
 
 /**
- * How many drawers are on the page so far. Mounting them all in one go asks a phone
- * to style and lay out the whole record in a single frame (seconds on a weak one),
- * right while the hero's intro is playing. So the intro gets the main thread to
- * itself, then the drawers arrive one per task, top first, with a frame painted in
- * between. A visitor who scrolls, taps or presses a key early starts them at once.
+ * How many drawers are on the page so far. Building them all at once asks a phone to style and lay out the whole
+ * record (seconds on a weak one), so they're built only as the visitor comes near: once the intro has had the main
+ * thread to itself, the next drawer is added whenever the end of the ones already built is within a couple of screens,
+ * one per frame. A nav link asks for its section (lib/sections), which builds everything up to it at once.
  */
 function useMountedCount(total: number, loaded: boolean, immediate: boolean) {
   const [count, setCount] = useState(0);
@@ -100,18 +100,56 @@ function useMountedCount(total: number, loaded: boolean, immediate: boolean) {
     };
   }, [started]);
 
+  // asked for by id: build everything up to it now
+  useEffect(() => {
+    if (count >= total) return;
+    const onNeed = (e: Event) => {
+      const i = DRAWERS.findIndex((d) => d.id === (e as CustomEvent<string>).detail);
+      if (i < 0) return;
+      setStarted(true);
+      setCount((c) => Math.max(c, i + 1));
+    };
+    window.addEventListener(SECTION_NEEDED, onNeed);
+    return () => window.removeEventListener(SECTION_NEEDED, onNeed);
+  }, [count, total]);
+
+  // otherwise, the next one whenever the visitor is within a couple of screens of the end of what's built
   useEffect(() => {
     if (!loaded || !started || count >= total) return;
+    let raf = 0;
     let timer = 0;
-    // after the last drawer's frame has painted, in a fresh task
-    const raf = requestAnimationFrame(() => {
-      timer = window.setTimeout(() => setCount((c) => c + 1), 0);
-    });
+    const check = () => {
+      raf = 0;
+      const end = document.getElementById('drawers-end');
+      if (!end || end.getBoundingClientRect().top < window.innerHeight * 2.5) {
+        // in a fresh task, after this frame has painted
+        timer = window.setTimeout(() => setCount((c) => Math.min(total, c + 1)), 0);
+        window.removeEventListener('scroll', onScroll);
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    raf = requestAnimationFrame(check);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, [loaded, started, count, total]);
+
+  // each new drawer moves what's below it: let the page's measurers know, and ScrollTrigger re-measure
+  useEffect(() => {
+    if (!count) return;
+    const raf = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      window.dispatchEvent(new Event(SECTIONS_CHANGED));
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [count]);
 
   return count;
 }
@@ -160,6 +198,8 @@ function FullPage() {
               <Unavailable key={d.id} id={d.id} label={d.label} />
             );
           })}
+          {/* the end of what's built so far: when it comes near, the next drawer is added */}
+          {!ready && <div id="drawers-end" aria-hidden="true" />}
         </main>
       </div>
       <div className="grain" aria-hidden="true" />

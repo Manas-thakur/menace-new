@@ -176,8 +176,6 @@ export function Navbar() {
       });
     };
     const update = (y: number) => {
-      // Drawers below the hero load lazily; measure again until they all exist.
-      if (tops.some((t) => !Number.isFinite(t.top))) measure();
       const probe = y + window.innerHeight * 0.45;
       let current = '';
       for (const t of tops) if (probe >= t.top) current = t.id;

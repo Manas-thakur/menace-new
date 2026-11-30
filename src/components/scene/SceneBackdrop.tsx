@@ -1,3 +1,4 @@
+import { SECTIONS_CHANGED } from '../../lib/sections';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { prefersReducedMotion } from '../../lib/motion';
 import { theme } from '../../themes';
@@ -71,8 +72,6 @@ export function SceneBackdrop() {
       hostRef.current?.style.setProperty('--veil', ease(vh * 0.08, vh * 0.55, y).toFixed(3));
       if (drift && !prefersReducedMotion()) scene.driftTo = (y / vh) * DRIFT;
       if (dayCycle) {
-        // the sections arrive a moment after load: until both are there, look again
-        if (tops.photos === Infinity || tops.contact === Infinity) measure();
         const golden = ease(tops.photos - vh * 1.5, tops.photos, y);
         const night = ease(tops.contact - vh * 1.3, tops.contact - vh * 0.2, y);
         scene.orbitTo = [golden, night];
@@ -128,6 +127,8 @@ export function SceneBackdrop() {
       document.addEventListener('visibilitychange', sync);
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onLayout, { passive: true });
+      // the sections are built as the visitor scrolls near them: measure again as each arrives
+      window.addEventListener(SECTIONS_CHANGED, onLayout);
       // the sections arrive one by one and change the page's length: measure again whenever it does
       ro = new ResizeObserver(onLayout);
       ro.observe(document.body);
@@ -148,6 +149,7 @@ export function SceneBackdrop() {
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onLayout);
+      window.removeEventListener(SECTIONS_CHANGED, onLayout);
       scene?.remove();
     };
   }, []);

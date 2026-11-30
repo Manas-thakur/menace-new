@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { gsap, SplitText } from '../../lib/gsap';
+import { gsap } from '../../lib/gsap';
+import { SplitText } from '../../lib/split';
 import { deepCut } from '../../data/deep';
 
 type HiddenTrackProps = {

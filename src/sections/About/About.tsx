@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import type { SectionProps } from '../../App';
 import { Drawer } from '../../components/primitives/Drawer';
-import { gsap, useGSAP, SplitText } from '../../lib/gsap';
+import { gsap, useGSAP } from '../../lib/gsap';
+import { SplitText } from '../../lib/split';
 import { Draggable } from '../../lib/drag';
 import { prefersReducedMotion } from '../../lib/motion';
 import { drawerOf, onDrawerEnter } from '../../lib/enter';

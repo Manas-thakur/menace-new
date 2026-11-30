@@ -9,7 +9,14 @@ const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })).newPage();
 await page.goto(url, { waitUntil: 'networkidle' });
-await page.waitForFunction(() => document.querySelectorAll('.drawer').length >= 7, null, { timeout: 15000 });
+// the sections are built as a visitor scrolls near them: scroll down the page until they all are, then back up
+for (let i = 0; i < 60; i++) {
+  if ((await page.evaluate(() => document.querySelectorAll('.drawer').length)) >= 8) break;
+  await page.evaluate(() => window.scrollBy(0, window.innerHeight));
+  await page.waitForTimeout(250);
+}
+await page.waitForFunction(() => document.querySelectorAll('.drawer').length >= 8, null, { timeout: 15000 });
+await page.evaluate(() => window.scrollTo(0, 0));
 await page.waitForTimeout(1500);
 await page.addScriptTag({ content: axeSource });
 const result = await page.evaluate(async () => {
