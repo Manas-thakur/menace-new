@@ -8,6 +8,7 @@ import { drawerOf, onDrawerEnter } from '../../lib/enter';
 import { stack } from '../../data/profile';
 import { stackLogos } from '../../data/stackLogos';
 import './Stack.css';
+import { Meme } from '../../components/primitives/Meme';
 
 /**
  * STACK — a sheet of stickers, one for every tool he reaches for, taped over the scene like the rest of the site's
@@ -79,6 +80,7 @@ export function Stack({ index }: SectionProps) {
         </header>
 
         <div className="sheet">
+          <Meme name="nerd" place="stack" />
           <Tape className="sheet__tape sheet__tape--l" rotate={-9} />
           <Tape className="sheet__tape sheet__tape--r" rotate={7} />
           <p className="sheet__head" aria-hidden="true">

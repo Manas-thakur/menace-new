@@ -13,6 +13,7 @@ import { FMAX, FMIN, Radio, scaleX } from './Radio';
 import { StationCard } from './StationCard';
 import './Projects.css';
 import './Radio.css';
+import { Meme } from '../../components/primitives/Meme';
 
 /* Knob travel: two full turns sweep the whole band. */
 const TURN = 720;
@@ -192,6 +193,7 @@ export function Projects({ index }: SectionProps) {
           </header>
 
           <div className="projects__radio">
+            <Meme name="thumbsup" place="projects" />
             <Radio
               stations={stations}
               current={current}

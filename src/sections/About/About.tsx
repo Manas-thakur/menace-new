@@ -9,6 +9,7 @@ import { drawerOf, onDrawerEnter } from '../../lib/enter';
 import { profile, zones } from '../../data/profile';
 import { StickerWall } from './StickerWall';
 import './About.css';
+import { Meme } from '../../components/primitives/Meme';
 
 // Where he is, and the three clocks he has shipped on.
 const META = [profile.base.split(',')[0], ...zones.map((z) => z.tag)];
@@ -120,6 +121,7 @@ export function About({ index }: SectionProps) {
             <span className="about__line about__line--accent">Finish the job.</span>
           </h2>
           <div className="about__bio">
+            <Meme name="huh" place="about" />
             <p className="about__lead">{profile.bio[0]}</p>
             <p>{profile.bio[1]}</p>
             <p>{profile.bio[2]}</p>

@@ -15,6 +15,7 @@ import { NotesButton } from './NotesButton';
 import { Greeting } from './Greeting';
 import { CopyEmail } from './CopyEmail';
 import './Contact.css';
+import { Meme } from '../../components/primitives/Meme';
 
 const LINKS: { label: string; note?: string; href: string; primary?: boolean }[] = [
   { label: 'GitHub', href: profile.links.github },
@@ -122,6 +123,8 @@ export function Contact({ index }: SectionProps) {
         </div>
 
         <div className="contact__main" inert={track}>
+          <Meme name="watch" place="contact-watch" />
+          <Meme name="begging" place="contact-beg" />
           <Greeting playing={playing} reduced={reduced} />
           <p className="contact__lede" data-rise>
             Got a hard problem? Send it over.

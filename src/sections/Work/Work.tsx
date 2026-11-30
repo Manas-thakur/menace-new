@@ -6,6 +6,7 @@ import { deepCut } from "../../data/deep";
 import { discover } from "../../lib/deep";
 import { useReveal } from "../Hero/useReveal";
 import "./Work.css";
+import { Meme } from '../../components/primitives/Meme';
 
 /**
  * WORK — Side A. Contact at the bottom of the page is Side B, a record; this is the other side: the tracklist, one
@@ -196,6 +197,7 @@ export function Work({ index }: SectionProps) {
 
           {/* the tracklist */}
           <div className="tracklist">
+            <Meme name="crying" place="work" />
             <p className="tracklist__head" aria-hidden="true">
               <span>Side A</span>
               <span>{TRACKS.length} tracks · 2023 — now</span>

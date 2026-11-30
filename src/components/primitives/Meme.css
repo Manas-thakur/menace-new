@@ -1,0 +1,137 @@
+/* Meme stickers (Meme.tsx): a die-cut cat with a paper caption, pinned to an element in its section. */
+.meme {
+  --meme-w: clamp(6rem, 10vw, 9rem);
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  width: var(--meme-w);
+  margin: 0;
+  rotate: var(--tilt, -5deg);
+  pointer-events: none;
+  user-select: none;
+}
+.meme img {
+  width: 100%;
+  height: auto;
+  filter: url(#sticker-md) var(--drop-sticker);
+}
+.meme__caption {
+  max-width: calc(var(--meme-w) * 1.45);
+  margin-top: -0.5rem;
+  padding: 0.3em 0.6em 0.35em;
+  border-radius: 6px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 0 4px 10px -2px oklch(0% 0 0 / 0.35);
+  font: 400 clamp(0.82rem, 1vw, 1rem) / 1.15 var(--font-hand);
+  text-align: center;
+  rotate: calc(var(--tilt, -5deg) * -0.8);
+}
+
+/* ── where each one sits ── */
+.sheet,
+.projects__radio,
+.work .tracklist,
+.contact__main,
+.photos__title-block,
+.about__bio {
+  position: relative;
+}
+
+/* Stack: the nerd, over the sticker sheet's top-right corner */
+.meme--stack {
+  --tilt: 6deg;
+  top: calc(var(--meme-w) * -0.78);
+  right: calc(var(--meme-w) * -0.12);
+}
+/* Projects: thumbs up, at the radio's top-left */
+.meme--projects {
+  --tilt: -7deg;
+  top: calc(var(--meme-w) * -0.6);
+  left: 6%;
+}
+/* Work: crying, over the tracklist's top-right corner */
+.meme--work {
+  --tilt: 5deg;
+  top: calc(var(--meme-w) * -0.85);
+  right: calc(var(--meme-w) * -0.15);
+}
+/* Contact: tapping its watch, top-right of the greeting; begging, beside the links */
+.meme--contact-watch {
+  --tilt: 6deg;
+  top: 0;
+  right: 2%;
+}
+.meme--contact-beg {
+  --tilt: -6deg;
+  top: 52%;
+  right: 6%;
+}
+/* Photos: loading, right of the Darkroom title */
+.meme--photos {
+  --tilt: 7deg;
+  top: 0;
+  right: calc(var(--meme-w) * -1.25);
+}
+/* About: huh, under the bio's end */
+.meme--about {
+  --tilt: -6deg;
+  right: calc(var(--meme-w) * -0.6);
+  bottom: calc(var(--meme-w) * -1.1);
+}
+/* The cover: the typing cat on the desktop, above the dock's right end (big screens only) */
+.meme--cover {
+  --tilt: -4deg;
+  --meme-w: clamp(8rem, 10vw, 10rem);
+  right: 9.5rem;
+  bottom: calc(var(--dock-h) + var(--dock-gap) + var(--dock-hint, 0px) + 1.5rem);
+  display: none;
+}
+@media (min-width: 64rem) {
+  .meme--cover {
+    display: grid;
+  }
+}
+
+/* phones: smaller, tucked in */
+@media (max-width: 47.99rem) {
+  .meme {
+    --meme-w: 5.4rem;
+  }
+  .meme__caption {
+    font-size: 0.78rem;
+  }
+  .meme--projects {
+    top: calc(var(--meme-w) * -0.9);
+    left: auto;
+    right: 0;
+  }
+  .meme--contact-watch {
+    top: -0.5rem;
+    right: 0;
+  }
+  /* on the record, below the links, clear of the buttons */
+  .meme--contact-beg {
+    top: auto;
+    bottom: -9rem;
+    right: 0.5rem;
+  }
+  /* under the tracklist's end, where nothing is: Work keeps a little room at its foot for it */
+  .work .work__root {
+    padding-bottom: calc(var(--space-md) + 7.5rem);
+  }
+  .meme--work {
+    top: auto;
+    right: 0.3rem;
+    bottom: calc(var(--meme-w) * -1.25);
+  }
+  .meme--photos {
+    top: -0.5rem;
+    right: 0;
+  }
+  .meme--about {
+    right: 0;
+    bottom: calc(var(--meme-w) * -0.9);
+  }
+}

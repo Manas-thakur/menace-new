@@ -11,6 +11,7 @@ import { Lightbox, type LightboxState } from './Lightbox';
 import './Photos.css';
 import './Stage.css';
 import './Lightbox.css';
+import { Meme } from '../../components/primitives/Meme';
 
 const byDate = [...photos].sort((a, b) => a.iso.localeCompare(b.iso));
 const SPAN = `${byDate[0].date} — ${byDate[byDate.length - 1].date}`;
@@ -60,6 +61,7 @@ export function Photos({ index }: SectionProps) {
 
         <header className="photos__head">
           <div className="photos__title-block">
+            <Meme name="loading" place="photos" />
             <p className="photos__lamp" data-rise>
               <i className="photos__bulb loop" aria-hidden="true" />
               <span>Safelight on</span>

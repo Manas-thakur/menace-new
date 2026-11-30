@@ -14,6 +14,7 @@ import { DesktopIcons, MenuBar, NowPlaying } from './Desktop';
 import { GitHubWidget, PhotoStack } from './Widgets';
 import { useMedia } from '../../lib/media';
 import './PondHome.css';
+import { Meme } from '../../components/primitives/Meme';
 
 /* Side A — मानस, the mind, the same word as the lake Mānasarovar: so the home page is a pond.
  * Squishkit's Lily pond (src/vendor/squishkit, MIT), in its doodle look, fixed behind the whole site (PondBackdrop):
@@ -81,6 +82,7 @@ export function PondHome({ index }: SectionProps) {
 
         {/* the cover is a desktop: the pond its wallpaper, a menu bar on top, icons down the right, the navbar its dock */}
         <MenuBar />
+        <Meme name="typing" place="cover" />
         <DesktopIcons />
         <NowPlaying />
         {/* live GitHub beside the icons, a stack of instant prints under it */}
