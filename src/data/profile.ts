@@ -375,7 +375,7 @@ export const stations: Station[] = [
   },
 ];
 
-/* ── Press: The Kulhad Times ────────────────────────────── */
+/* ── Press: The Build Log ────────────────────────────── */
 export type Clipping = {
   id: string;
   tag: string;

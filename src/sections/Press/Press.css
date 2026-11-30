@@ -1,5 +1,5 @@
-/* PRESS — "The Kulhad Times". Studied from the reference's crimson news drawer:
- * paisley board, torn gold strip, taped clippings, a die-cut chai illustration. */
+/* PRESS — "The Build Log". Studied from the reference's crimson news drawer:
+ * paisley board, torn gold strip, taped clippings, a die-cut coffee illustration. */
 
 .press {
   background: radial-gradient(
@@ -27,7 +27,7 @@
   --tx-size: clamp(340px, 30vw, 780px);
 }
 
-/* Torn gold strip hanging from the top edge; sits above the pour so the chai
+/* Torn gold strip hanging from the top edge; sits above the pour so the coffee
  * appears to come from behind the paper. */
 .press__torn {
   z-index: 4;
@@ -127,7 +127,7 @@
   z-index: 3;
 }
 .press__art-figure {
-  --kulhad-fade: 24%;
+  --brew-fade: 24%;
   position: relative;
   container-type: size;
   width: min(80%, 25rem);
@@ -424,7 +424,7 @@
     margin-block: calc(-1 * var(--press-pad-top)) calc(-1 * var(--press-pad-bottom));
   }
   .press__art-figure {
-    --kulhad-fade: calc(var(--nav-h) + 2.5vw);
+    --brew-fade: calc(var(--nav-h) + 2.5vw);
     position: absolute;
     inset: 0;
     width: auto;

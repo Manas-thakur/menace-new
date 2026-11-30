@@ -41,7 +41,7 @@ function ClippingCard({ item, lead, order }: { item: Clipping; lead: boolean; or
       <div className="clip__paper" style={{ clipPath: cut(order + 3) }}>
         <span className="tx tx-grain" aria-hidden="true" />
         <p className="clip__folio" aria-hidden="true">
-          <span>The Kulhad Times</span>
+          <span>The Build Log</span>
           <span>{item.date}</span>
           <span>Page {order * 3 + 1}</span>
         </p>
@@ -166,23 +166,23 @@ export function Press({ index }: SectionProps) {
         <header className="press__masthead">
           <div className="press__title-row">
             <h2 className="press__title">
-              <span className="press__title-text">The Kulhad Times</span>
+              <span className="press__title-text">The Build Log</span>
             </h2>
             <p className="press__hindi" lang="hi" aria-hidden="true">
-              कुल्हड़ टाइम्स
+              बिल्ड लॉग
             </p>
           </div>
           <p className="press__dateline">
             <span>Vol. 26</span>
             <span>Delhi NCR</span>
             <span>October 2026</span>
-            <span>Price: one cutting chai</span>
+            <span>Price: one black coffee</span>
           </p>
           <p className="press__tagline">All the builds that are fit to print</p>
         </header>
 
         <div className="press__art">
-          {/* The kulhad's drawing is aria-hidden inside; the cup itself is a control (deep cut "Slowly"). */}
+          {/* The mug's drawing is aria-hidden inside; the mug itself is a control (deep cut "Slowly"). */}
           <div className="press__art-figure">
             <DohaCut />
           </div>

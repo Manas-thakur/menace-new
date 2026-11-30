@@ -1,0 +1,203 @@
+/* The enamel coffee mug beside the Build Log (Mug.tsx) */
+.mug {
+  --coffee: oklch(33% 0.055 52);
+  --coffee-mid: oklch(42% 0.07 56);
+  --crema: oklch(64% 0.085 64);
+  --crema-light: oklch(80% 0.06 72);
+  --enamel-rim: oklch(38% 0.11 255);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* The pour fades in from the top edge, so it never starts with a hard cut. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-ink) var(--brew-fade, 22%));
+  mask-image: linear-gradient(to bottom, transparent, var(--color-ink) var(--brew-fade, 22%));
+}
+
+.mug__art,
+.mug__live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Die-cut sticker: white border traced around the mug and the pour, then lifted off the board. */
+.mug__art {
+  filter: url(#sticker-lg) var(--drop-sticker-lg);
+  will-change: transform;
+}
+
+/* ── Enamel ───────────────────────────────────────────── */
+.mug__enamel-light {
+  stop-color: var(--color-paper);
+}
+.mug__enamel-mid {
+  stop-color: color-mix(in oklch, var(--color-paper) 88%, var(--color-paper-2));
+}
+.mug__enamel-dark {
+  stop-color: color-mix(in oklch, var(--color-paper-2) 80%, var(--color-ink));
+}
+.mug__mask-off {
+  stop-color: var(--color-shadow);
+}
+.mug__mask-on {
+  stop-color: var(--color-sheen);
+}
+.mug__dot {
+  fill: var(--color-ink);
+}
+.mug__halftone {
+  opacity: 0.22;
+}
+.mug__shine {
+  fill: none;
+  stroke: white;
+  stroke-width: 14;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.mug__shine--thin {
+  stroke-width: 4;
+  opacity: 0.55;
+}
+.mug__foot {
+  fill: none;
+  stroke: var(--enamel-rim);
+  stroke-width: 10;
+  opacity: 0.9;
+}
+.mug__print {
+  fill: none;
+  stroke: var(--color-crimson);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mug__handle-line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 38;
+  stroke-linecap: round;
+}
+.mug__handle {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 30;
+  stroke-linecap: round;
+}
+.mug__inner {
+  fill: color-mix(in oklch, var(--color-paper-2) 70%, var(--color-ink));
+}
+.mug__rim {
+  fill: var(--enamel-rim);
+}
+.mug__rim-shine {
+  fill: none;
+  stroke: white;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+/* Bold comic outline shared by every solid shape */
+.mug__line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.mug__line--rim {
+  stroke-width: 3.5;
+}
+
+/* ── Coffee ───────────────────────────────────────────── */
+.mug__coffee {
+  fill: var(--coffee);
+}
+.mug__crema {
+  fill: var(--crema);
+}
+.mug__crema-light {
+  fill: var(--crema-light);
+  opacity: 0.7;
+}
+.mug__stream {
+  fill: var(--coffee-mid);
+}
+.mug__line--stream {
+  stroke-width: 3.2;
+}
+.mug__stream-light {
+  fill: none;
+  stroke: var(--crema);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.mug__crown {
+  fill: var(--crema);
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+/* ── Live layer (loops) ───────────────────────────────── */
+.mug__flow {
+  fill: none;
+  stroke: var(--crema-light);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2.4 4.6;
+  opacity: 0.8;
+  /* constant flow reads as liquid only when linear */
+  animation: mug-flow 0.7s linear infinite;
+}
+@keyframes mug-flow {
+  to {
+    stroke-dashoffset: -7;
+  }
+}
+
+.mug__steam {
+  fill: none;
+  stroke: var(--color-cream);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  opacity: 0.38;
+  animation: mug-steam 3.8s var(--ease-in-out) infinite;
+}
+.mug__steam--1 {
+  animation-delay: -1.3s;
+}
+.mug__steam--2 {
+  animation-delay: -2.5s;
+  stroke-width: 7;
+}
+@keyframes mug-steam {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  22% {
+    opacity: 0.55;
+  }
+  62% {
+    stroke-dashoffset: 0;
+    opacity: 0.42;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+    transform: translateY(-44px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mug__flow,
+  .mug__steam {
+    animation: none;
+  }
+}

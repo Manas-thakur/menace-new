@@ -12,11 +12,11 @@ import { deepCut } from '../../data/deep';
 import { discover } from '../../lib/deep';
 import { gsap, useGSAP } from '../../lib/gsap';
 import { prefersReducedMotion } from '../../lib/motion';
-import { Kulhad } from './Kulhad';
+import { Mug } from './Mug';
 import './DohaCut.css';
 
 /*
- * Deep cut · "Slowly". The kulhad is a button: wait on it (hover ~½ s), focus it,
+ * Deep cut · "Slowly". The coffee mug is a button: wait on it (hover ~½ s), focus it,
  * or tap it, and the steam gathers to write the doha's first word, then Kabir's
  * couplet turns up pencilled on a scrap tucked against the cup. Every string comes
  * from src/data/deep.ts.
@@ -29,7 +29,7 @@ const STEAM_WORD = VERSE[0]?.text.split(/\s+/)[0] ?? '';
 const LABEL = CUT.hint.replace(/\.\s*$/, '');
 const HOVER_INTENT = 500;
 const LINGER = 700;
-/** Where the steam gathers, in units of the 600 × 1000 kulhad board: right of the pour. */
+/** Where the steam gathers, in units of the 600 × 1000 mug board: right of the pour. */
 const STEAM_ORIGIN = '456 560';
 
 /** A doha line split at its caesura, so on a narrow scrap it breaks there and only there. */
@@ -55,7 +55,7 @@ export function DohaCut() {
       note: root.querySelector<HTMLElement>('.doha__note'),
       tape: root.querySelector<HTMLElement>('.doha__tape'),
       word: root.querySelector<HTMLElement>('.doha__steam'),
-      curls: root.querySelector<SVGGElement>('.kulhad__steam-group'),
+      curls: root.querySelector<SVGGElement>('.mug__steam-group'),
     };
   };
 
@@ -179,7 +179,7 @@ export function DohaCut() {
     []
   );
 
-  // Entering only marks the hover; the wait for the chai starts on a real movement
+  // Entering only marks the hover; the wait for the coffee starts on a real movement
   // over the cup (motionless pointer events are filtered site-wide), so a page that
   // scrolls the cup under a resting cursor never opens it.
   const onCupEnter = (e: ReactPointerEvent) => {
@@ -237,7 +237,7 @@ export function DohaCut() {
 
   return (
     <div ref={rootRef} className={`doha ${open ? 'is-open' : ''}`}>
-      <Kulhad />
+      <Mug />
 
       <span className="doha__steam" lang="hi" aria-hidden="true">
         {STEAM_WORD}
