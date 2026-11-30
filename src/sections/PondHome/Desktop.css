@@ -452,11 +452,212 @@
   height: 1.9rem;
   fill: currentColor;
 }
+/* the title bar names the playlist it's playing from: cut it short if it's long */
+.nowplaying .desk-window__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* played again and again today: a saffron tally after the state */
+.nowplaying__repeat {
+  margin-left: 0.3em;
+  padding: 0.15em 0.4em 0.1em;
+  border-radius: 0.3rem;
+  background: color-mix(in oklch, var(--color-saffron) 22%, transparent);
+  color: var(--color-saffron);
+}
+/* the album, and its year, in the serif */
+.nowplaying__album {
+  margin-top: 0.2rem;
+  overflow: hidden;
+  color: color-mix(in oklch, var(--color-cream) 66%, transparent);
+  font: italic 400 0.78rem / 1.2 var(--font-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nowplaying__year {
+  font-style: normal;
+}
+/* where it is in the song: elapsed, the bar, its length */
+.nowplaying__time {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+  color: color-mix(in oklch, var(--color-cream) 62%, transparent);
+  font: 400 0.62rem / 1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.nowplaying__time .nowplaying__bar {
+  flex: 1;
+  margin: 0;
+}
+/* the songs before it, under a fold */
+.nowplaying__earlier {
+  border-top: 1px solid color-mix(in oklch, var(--color-cream) 10%, transparent);
+}
+/* its fold on the left, his profile on the right */
+.nowplaying__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.4rem 0.8rem;
+}
+.nowplaying__profile {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  margin-left: auto;
+  color: color-mix(in oklch, var(--color-cream) 80%, transparent);
+  font: 600 0.76rem / 1 var(--font-condensed);
+  letter-spacing: 0.03em;
+  text-decoration: none;
+}
+.nowplaying__profile > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nowplaying__profile img,
+.nowplaying__profile .nowplaying__spotify-mark {
+  flex-shrink: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1.5px #1ed760;
+}
+.nowplaying__profile .nowplaying__spotify-mark {
+  box-shadow: none;
+  color: #1ed760;
+}
+.nowplaying__out {
+  flex-shrink: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.nowplaying__profile:hover,
+.nowplaying__profile:focus-visible {
+  color: var(--color-saffron);
+}
+.nowplaying__profile:focus-visible {
+  outline: 2px solid var(--color-saffron);
+  outline-offset: 2px;
+}
+.nowplaying__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0;
+  color: color-mix(in oklch, var(--color-cream) 66%, transparent);
+  font: 400 0.64rem / 1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nowplaying__toggle:hover {
+  color: var(--color-cream);
+}
+.nowplaying__toggle:focus-visible {
+  outline: 2px solid var(--color-saffron);
+  outline-offset: 2px;
+}
+.nowplaying__toggle svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transition: rotate var(--dur-short) var(--ease-out);
+}
+.nowplaying__toggle[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.nowplaying__recent {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0 0.8rem 0.7rem;
+  list-style: none;
+  text-align: left;
+}
+.nowplaying__recent[hidden] {
+  display: none;
+}
+/* open, it may reach down over the note: keep it on top */
+.nowplaying:has(.nowplaying__recent:not([hidden])) {
+  z-index: 3;
+}
+.nowplaying__recent li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.nowplaying__recent img,
+.nowplaying__thumb {
+  flex-shrink: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 3px;
+  object-fit: cover;
+  background: color-mix(in oklch, var(--color-cream) 14%, transparent);
+}
+.nowplaying__song {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  color: var(--color-cream);
+  font: 700 0.84rem / 1.15 var(--font-condensed);
+  letter-spacing: 0.01em;
+}
+.nowplaying__song > *,
+.nowplaying__song a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nowplaying__song a {
+  color: inherit;
+  text-decoration: none;
+}
+.nowplaying__song a:hover,
+.nowplaying__song a:focus-visible {
+  color: var(--color-saffron);
+}
+.nowplaying__song a:focus-visible {
+  outline: 2px solid var(--color-saffron);
+  outline-offset: 1px;
+}
+.nowplaying__by {
+  color: color-mix(in oklch, var(--color-cream) 66%, transparent);
+  font: 500 0.74rem / 1.2 var(--font-condensed);
+}
+.nowplaying__when {
+  flex-shrink: 0;
+  color: color-mix(in oklch, var(--color-cream) 62%, transparent);
+  font: 400 0.62rem / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.nowplaying__times {
+  color: var(--color-saffron);
+}
 
 /* the window only where there's room for it above the note */
 @media (min-width: 64rem) and (min-height: 52rem) {
   .nowplaying {
     display: block;
+  }
+}
+/* …and the songs before it only where they won't run into the note */
+@media (max-height: 55.99rem) {
+  .nowplaying__earlier {
+    display: none;
   }
 }
 
@@ -506,6 +707,14 @@
   }
   .nowplaying__body {
     padding: 0.85rem 0.95rem;
+  }
+  /* a widget's worth: the song, its artists and its time; the album and the songs before it stay on the desktop */
+  .nowplaying__body[data-spotify] {
+    padding-block: 0.6rem;
+  }
+  .nowplaying__album,
+  .nowplaying__earlier {
+    display: none;
   }
 
   /* the apps */

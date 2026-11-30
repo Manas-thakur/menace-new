@@ -259,7 +259,8 @@ export function DeskWindow({ title, className, children }: { title: string; clas
 
 /* ── Now playing: his Spotify ─────────────────────────── */
 
-type SpotifyTrack = { title: string; artist: string; album: string; art: string | null; url: string | null; durationMs: number };
+type SpotifyTrack = { title: string; artist: string; album: string; year?: string | null; art: string | null; url: string | null; durationMs: number };
+type SpotifyPlay = { title: string; artist: string; art: string | null; url: string | null; playedAt: string; times: number };
 type SpotifyNow = {
   configured: boolean;
   error?: boolean;
@@ -267,6 +268,14 @@ type SpotifyNow = {
   progressMs?: number;
   playedAt?: string;
   track?: SpotifyTrack | null;
+  /** the public playlist, artist or Liked Songs it's playing from */
+  context?: { type: string; name: string; url: string | null } | null;
+  /** how many times today this song has played, this one included */
+  plays?: number;
+  /** the songs before it, newest first */
+  recent?: SpotifyPlay[];
+  /** his Spotify profile */
+  profile?: { name: string; url: string; image: string | null } | null;
 };
 
 /** what he's listening to, from /api/now-playing (a Vercel function; see api/now-playing.js), every 30 seconds while
@@ -307,7 +316,25 @@ function playedAgo(iso: string) {
   return ago.format(-Math.round(mins / 1440), 'day');
 }
 
-/** the song's position, ticking along between answers from Spotify */
+/** how long ago, shortly: 4m, 2h, 3d */
+function agoShort(iso: string) {
+  const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
+  if (mins < 60) return `${mins}m`;
+  if (mins < 60 * 24) return `${Math.round(mins / 60)}h`;
+  return `${Math.round(mins / 1440)}d`;
+}
+
+/** 3:07 */
+function clock(ms: number) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+const ordinal = new Intl.PluralRules('en', { type: 'ordinal' });
+const SUFFIX: Record<string, string> = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
+const nth = (n: number) => `${n}${SUFFIX[ordinal.select(n)]}`;
+
+/** the song's position in ms, ticking along between answers from Spotify */
 function useProgress(now: { data: SpotifyNow; at: number } | null) {
   const [, tick] = useState(0);
   const playing = Boolean(now?.data.playing);
@@ -316,9 +343,9 @@ function useProgress(now: { data: SpotifyNow; at: number } | null) {
     const id = window.setInterval(() => tick((n) => n + 1), 1000);
     return () => window.clearInterval(id);
   }, [playing]);
-  if (!now?.data.track?.durationMs) return 0;
-  const ms = (now.data.progressMs ?? 0) + (playing ? Date.now() - now.at : 0);
-  return Math.min(1, ms / now.data.track.durationMs);
+  const duration = now?.data.track?.durationMs ?? 0;
+  if (!now || !duration) return 0;
+  return Math.min(duration, (now.data.progressMs ?? 0) + (playing ? Date.now() - now.at : 0));
 }
 
 function SpotifyMark() {
@@ -329,17 +356,22 @@ function SpotifyMark() {
   );
 }
 
-/** now playing: his actual Spotify (the song on now, or the last one); until it answers, Side A of his own record */
+/** now playing: his actual Spotify (the song on now, or the last one, with its album, where it's playing from, its
+ * time, and the few songs before it); until it answers, Side A of his own record */
 export function NowPlaying() {
   const spotify = useSpotify();
   const progress = useProgress(spotify);
   const [playing, setPlaying] = useState(true);
+  // the songs before it: open where there's room for them under the window, a click away where there isn't
+  const [earlier, setEarlier] = useState(() => window.matchMedia('(min-height: 62rem)').matches);
   const track = spotify?.data.track;
 
   if (spotify && track) {
     const live = Boolean(spotify.data.playing);
+    const { context, plays = 1, recent = [], profile } = spotify.data;
+    const title = context?.name ? `${live ? 'Playing' : 'Last played'} from ${context.name}` : live ? 'Now playing on Spotify' : 'Last played on Spotify';
     return (
-      <DeskWindow title={live ? 'Now playing on Spotify' : 'Last played on Spotify'} className="nowplaying">
+      <DeskWindow title={title} className="nowplaying">
         <div className="nowplaying__body" data-playing={live || undefined} data-spotify="">
           {/* the cover as a sleeve, its record peeking out, turning while it plays */}
           <span className="nowplaying__sleeve">
@@ -368,6 +400,12 @@ export function NowPlaying() {
               ) : (
                 'Paused'
               )}
+              {plays > 1 && (
+                <span className="nowplaying__repeat" title={`On repeat: its ${nth(plays)} play today`}>
+                  <span aria-hidden="true">×{plays}</span>
+                  <span className="visually-hidden">, on repeat: its {nth(plays)} play today</span>
+                </span>
+              )}
             </p>
             {track.url ? (
               <a className="nowplaying__track" href={track.url} target="_blank" rel="noreferrer">
@@ -377,18 +415,88 @@ export function NowPlaying() {
               <p className="nowplaying__track">{track.title}</p>
             )}
             <p className="nowplaying__artist">{track.artist}</p>
-            {live && (
-              <span className="nowplaying__bar" aria-hidden="true">
-                <i style={{ scale: `${progress} 1` }} />
-              </span>
+            {track.album && (
+              <p className="nowplaying__album">
+                <span className="visually-hidden">From the album </span>
+                {track.album}
+                {track.year && <span className="nowplaying__year"> · {track.year}</span>}
+              </p>
+            )}
+            {live && track.durationMs > 0 && (
+              <p className="nowplaying__time">
+                <span>{clock(progress)}</span>
+                <span className="nowplaying__bar" aria-hidden="true">
+                  <i style={{ scale: `${progress / track.durationMs} 1` }} />
+                </span>
+                <span>
+                  <span className="visually-hidden"> of </span>
+                  {clock(track.durationMs)}
+                </span>
+              </p>
             )}
           </div>
-          {track.url && (
-            <a className="nowplaying__spotify" href={track.url} target="_blank" rel="noreferrer" aria-label={`Open ${track.title} on Spotify`}>
+          {/* the logo: his profile on Spotify (the song itself is linked by its title) */}
+          {(profile?.url ?? track.url) && (
+            <a
+              className="nowplaying__spotify"
+              href={profile?.url ?? track.url ?? undefined}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={profile ? `${profile.name} on Spotify` : `Open ${track.title} on Spotify`}
+              title={profile ? `${profile.name} on Spotify` : undefined}
+            >
               <SpotifyMark />
             </a>
           )}
         </div>
+        {(recent.length > 0 || profile) && (
+          <div className="nowplaying__earlier">
+            <div className="nowplaying__foot">
+              {recent.length > 0 && (
+                <button type="button" className="nowplaying__toggle" aria-expanded={earlier} aria-controls="nowplaying-earlier" onClick={() => setEarlier((o) => !o)}>
+                  Before this
+                  <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                    <path d="M3 4.5 6 7.5 9 4.5" />
+                  </svg>
+                </button>
+              )}
+              {profile && (
+                <a className="nowplaying__profile" href={profile.url} target="_blank" rel="noreferrer">
+                  {profile.image ? <img src={profile.image} alt="" width="20" height="20" loading="lazy" decoding="async" /> : <SpotifyMark />}
+                  <span>
+                    {profile.name}
+                    <span className="visually-hidden"> on Spotify</span>
+                  </span>
+                  <svg className="nowplaying__out" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                    <path d="M4 3h5v5M9 3 3.5 8.5" />
+                  </svg>
+                </a>
+              )}
+            </div>
+            <ol id="nowplaying-earlier" className="nowplaying__recent" hidden={!earlier || recent.length === 0}>
+              {recent.map((song) => (
+                <li key={song.playedAt}>
+                  {song.art ? <img src={song.art} alt="" width="32" height="32" loading="lazy" decoding="async" /> : <span className="nowplaying__thumb" />}
+                  <span className="nowplaying__song">
+                    {song.url ? (
+                      <a href={song.url} target="_blank" rel="noreferrer">
+                        {song.title}
+                      </a>
+                    ) : (
+                      song.title
+                    )}
+                    <span className="nowplaying__by">{song.artist}</span>
+                  </span>
+                  <span className="nowplaying__when">
+                    {song.times > 1 && <span className="nowplaying__times">×{song.times} </span>}
+                    <time dateTime={song.playedAt}>{agoShort(song.playedAt)}</time>
+                    <span className="visually-hidden"> ago</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
       </DeskWindow>
     );
   }
