@@ -89,6 +89,10 @@
 .radio__mark.is-on .radio__mark-label {
   fill: var(--color-electric);
 }
+/* thirteen stations crowd the scale: only the one you're on shows its number, the rest are their marks */
+.radio__mark:not(.is-on) .radio__mark-label {
+  opacity: 0;
+}
 
 .radio__needle path {
   stroke: var(--color-signal);

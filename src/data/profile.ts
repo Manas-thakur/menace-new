@@ -192,8 +192,6 @@ export const stages: Stage[] = [
 ];
 
 /* ── Projects: the stations ─────────────────────────────── */
-export type Motif = 'shield' | 'track' | 'release' | 'strata' | 'crane' | 'pages' | 'flame';
-
 export type Station = {
   id: string;
   freq: number;
@@ -201,97 +199,134 @@ export type Station = {
   kicker: string;
   year: string;
   stack: string[];
+  /** two short lines at most: the card stays simple */
   points: string[];
-  metric?: { value: string; label: string };
   credit?: string;
   links: { label: string; href: string }[];
-  motif: Motif;
 };
+
+const gh = (repo: string) => ({ label: 'GitHub', href: `https://github.com/Manas-thakur/${repo}` });
+const docs = (repo: string) => ({ label: 'Docs', href: `https://manas-thakur.github.io/${repo}/` });
 
 export const stations: Station[] = [
   {
-    id: 'warden',
+    id: 'agentcore',
     freq: 88.3,
+    name: 'AgentCore',
+    kicker: 'Build, trace and evaluate AI agents, from scratch, in plain Python.',
+    year: '2026',
+    stack: ['Python', 'Agents', 'Evals', 'RAG'],
+    points: [
+      'A ReAct runtime, typed tools in a sandbox, RAG, vector indexes and workflow graphs with human approval, all written from scratch.',
+      'Evals with deterministic replay and regression gates, and a web app to chat, trace every step and catch regressions.',
+    ],
+    links: [gh('agentcore'), docs('agentcore')],
+  },
+  {
+    id: 'omnirag',
+    freq: 89.9,
+    name: 'OmniRAG',
+    kicker: 'Cited answers over documents, code, tables, images and transcripts.',
+    year: '2026',
+    stack: ['Python', 'RAG', 'FastAPI', 'SQLite'],
+    points: [
+      'One index for every kind of file, searched by a hybrid retriever built from scratch: dense vectors, BM25 and rank fusion.',
+      'Every claim carries a citation you can check. Self-hosted and offline by default, with a web app, CLI and API.',
+    ],
+    links: [gh('omnirag'), docs('omnirag')],
+  },
+  {
+    id: 'anomalyguard',
+    freq: 91.4,
+    name: 'AnomalyGuard',
+    kicker: 'Find, explain and fix anomalies in tabular data.',
+    year: '2026',
+    stack: ['Python', 'NumPy', 'SQLite'],
+    points: [
+      'Statistical, ML and time-series detectors written in plain NumPy, and every flag says why it was raised.',
+      'Groups findings into incidents, previews safe fixes and sends the rest to a review queue.',
+    ],
+    links: [gh('anomalyguard'), docs('anomalyguard')],
+  },
+  {
+    id: 'warden',
+    freq: 93.0,
     name: 'Warden',
     kicker: 'A trust layer for npm installs.',
     year: '2026',
     stack: ['TypeScript', 'Bun', 'OSV'],
     points: [
-      'Checks npm packages before they install or execute: compares releases, verifies tarball integrity and applies deterministic supply-chain rules.',
-      'Every check ends in a verdict — allow, warn or block — with its own exit code.',
-      'wnpm doctor audits dependencies against OSV advisories, then keeps only the upgrade plans that pass the project’s own tests in isolated workspaces.',
+      'Checks npm packages before they install or run: compares releases, verifies tarballs and applies supply-chain rules.',
+      'Every check ends in allow, warn or block, each with its own exit code.',
     ],
-    metric: { value: '0 · 10 · 20', label: 'allow · warn · block' },
     credit: 'Built with Bhavishya Chaturvedi and Pulkit',
-    links: [{ label: 'GitHub', href: 'https://github.com/Manas-thakur/warden' }],
-    motif: 'shield',
+    links: [gh('warden')],
+  },
+  {
+    id: 'phi',
+    freq: 94.5,
+    name: 'Phi',
+    kicker: 'A minimalist coding-agent harness, and menace, the agent built on it.',
+    year: '2026',
+    stack: ['Python', 'Ollama', 'Agents'],
+    points: [
+      'Reads, edits and runs code through a local model on Ollama by default, or any cloud provider. No API keys to start.',
+      'menace adds web research, packaged skills and memory across sessions, in a terminal UI.',
+    ],
+    links: [gh('phi'), { label: 'menace', href: 'https://github.com/Manas-thakur/harness' }],
   },
   {
     id: 'trackshift',
-    freq: 91.7,
+    freq: 96.1,
     name: 'TrackShift',
     kicker: 'A race simulator with a gym for RL agents.',
     year: '2026',
-    stack: ['Python', 'Gymnasium', 'SQLite', 'Docker'],
+    stack: ['Python', 'Gymnasium', 'Docker'],
     points: [
-      'Standalone circuit race simulator: up to 20 cars, 23 Crowdflow layouts, battery controls and live telemetry.',
-      'Ships a Gymnasium environment for reinforcement learning and a 3D race view with chase, first-person and orbit cameras.',
-      'Built for TrackShift 2026 at Plaksha University after a 3rd-place finish at Geek Room’s Grand Prix Hackathon.',
+      'Up to 20 cars on 23 layouts, battery controls, live telemetry and a 3D race view.',
+      'Ships a Gymnasium environment for reinforcement learning. Built for TrackShift 2026 at Plaksha University.',
     ],
-    metric: { value: '20', label: 'cars on the grid' },
-    links: [{ label: 'GitHub', href: 'https://github.com/Manas-thakur/TrackShift' }],
-    motif: 'track',
+    links: [gh('TrackShift')],
+  },
+  {
+    id: 'harbor',
+    freq: 97.6,
+    name: 'Harbor',
+    kicker: 'A shared tracker for a team’s issues, notes, time and focus.',
+    year: '2026',
+    stack: ['TypeScript', 'Next.js', 'Services'],
+    points: [
+      'A team joins with an invite code and works one board: tickets, what broke and why, notes and time.',
+      'Small services behind a gateway, each with its own database.',
+    ],
+    links: [gh('harbor')],
   },
   {
     id: 'paradize',
-    freq: 94.5,
+    freq: 99.2,
     name: 'Paradize',
     kicker: 'A home for people who build hardware.',
     year: '2026',
-    stack: ['Platform', 'Marketplace', 'Research'],
+    stack: ['Platform', 'Marketplace'],
     points: [
-      'Write a hardware project down once — design, build instructions, parts list and firmware — and publish it as releases.',
-      'A release pins one board revision and its firmware, so someone else can build that exact version a year later, or fork it.',
-      'Builds check your parts bin, and only the lines you are short of become a kit. Still in development; the waitlist is open.',
+      'Write a hardware project down once — design, build steps, parts and firmware — and publish it as releases.',
+      'Each release pins a board revision and its firmware, so anyone can build that exact version later. The waitlist is open.',
     ],
     links: [{ label: 'paradize.space', href: 'https://www.paradize.space' }],
-    motif: 'release',
   },
   {
-    id: 'lithology',
-    freq: 98.1,
-    name: 'Lithology',
-    kicker: 'Smart India Hackathon 2023 — winner.',
-    year: '2023',
-    stack: ['YOLOv8', 'Python', 'Computer vision'],
-    points: [
-      'Real-time detection and classification of rock types for automated lithology.',
-      'Scraped and annotated a custom dataset of 1,500+ images, split 70:20:10 for training, validation and test.',
-      'Fine-tuned YOLOv8 to 99.97% accuracy and 99.83% precision on the held-out test set.',
-    ],
-    metric: { value: '99.97%', label: 'test accuracy' },
-    links: [{ label: 'GitHub', href: 'https://github.com/Manas-thakur/Lithology' }],
-    motif: 'strata',
-  },
-  {
-    id: 'construction',
-    freq: 101.4,
-    name: 'Construction Monitor',
-    kicker: 'ML for construction progress monitoring — IDE 2024.',
-    year: '2024',
-    stack: ['Deep learning', 'OpenCV', 'Python'],
-    points: [
-      'Real-time ML system that tracks construction progress through automated image analysis.',
-      'Its anomaly-detection module flagged 98% of reporting errors before they happened.',
-      'Cut manual progress-tracking time by 30%.',
-    ],
-    metric: { value: '98%', label: 'reporting errors flagged' },
-    links: [],
-    motif: 'crane',
+    id: 'capture',
+    freq: 100.7,
+    name: 'Knowledge Capture',
+    kicker: 'A Git for AI conversations.',
+    year: '2026',
+    stack: ['JavaScript', 'Browser extension'],
+    points: ['A browser extension that saves your AI conversations, projects and attachments to local Markdown files, automatically.'],
+    links: [gh('universal-ai-knowledge-capture')],
   },
   {
     id: 'documind',
-    freq: 104.2,
+    freq: 102.3,
     name: 'DocuMind',
     kicker: 'Ask your PDFs questions, on your own machine.',
     year: '2025',
@@ -300,19 +335,43 @@ export const stations: Station[] = [
       'Retrieval-augmented generation over PDFs with semantic chunking and search.',
       'Runs on local models through Ollama, behind a Streamlit interface.',
     ],
-    links: [{ label: 'GitHub', href: 'https://github.com/Manas-thakur/documind' }],
-    motif: 'pages',
+    links: [gh('documind')],
+  },
+  {
+    id: 'lithology',
+    freq: 103.8,
+    name: 'Lithology',
+    kicker: 'Smart India Hackathon 2023 — winner.',
+    year: '2023',
+    stack: ['YOLOv8', 'Python', 'Computer vision'],
+    points: [
+      'Real-time detection and classification of rock types, trained on 1,500+ images we scraped and labelled.',
+      'YOLOv8 fine-tuned to 99.97% accuracy on the held-out test set.',
+    ],
+    links: [gh('Lithology')],
+  },
+  {
+    id: 'construction',
+    freq: 105.4,
+    name: 'Construction Monitor',
+    kicker: 'ML for construction progress monitoring — IDE 2024.',
+    year: '2024',
+    stack: ['Deep learning', 'OpenCV', 'Python'],
+    points: [
+      'Tracks construction progress through automated image analysis.',
+      'Its anomaly detection flagged 98% of reporting errors and cut manual tracking time by 30%.',
+    ],
+    links: [],
   },
   {
     id: 'gaslight',
-    freq: 107.3,
+    freq: 106.9,
     name: 'GasLight GPT',
     kicker: 'Conversational AI with a retro-futurist face.',
     year: '2025',
     stack: ['Python', 'FastAPI'],
     points: ['A conversational AI app served with FastAPI, wrapped in a retro-futuristic interface.'],
-    links: [{ label: 'GitHub', href: 'https://github.com/Manas-thakur/gaslight_gpt' }],
-    motif: 'flame',
+    links: [gh('gaslight_gpt')],
   },
 ];
 

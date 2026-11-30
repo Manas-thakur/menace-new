@@ -2,8 +2,6 @@ import type { RefObject } from 'react';
 import type { Station } from '../../data/profile';
 import type { DeepCut } from '../../data/deep';
 import { openLinerNotes } from '../../lib/deep';
-import { Sticker } from '../../components/primitives/Print';
-import { CoverArt } from './CoverArt';
 import { MalaArt } from './MalaArt';
 
 type StationCardProps = {
@@ -19,23 +17,18 @@ type StationCardProps = {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** The paper "station card". The article, art, body and the aria-live header stay
- * mounted while the station changes, so each new station is announced. */
+/** The paper "station card": the frequency and year, the name, one line, two short points, the stack and the links.
+ * Only the hidden station has art (its mala). The article, body and the aria-live header stay mounted while the
+ * station changes, so each new station is announced. */
 export function StationCard({ station, secret, tuning, artRef, bodyRef, staticRef }: StationCardProps) {
   const cut = secret?.cut;
   return (
     <article className={`station ${tuning ? 'is-tuning' : ''} ${cut ? 'is-secret' : ''}`} id="projects-station">
-      <div className="station__art" ref={artRef}>
-        {cut ? <MalaArt /> : station && <CoverArt motif={station.motif} />}
-        {station?.metric && (
-          <Sticker className="station__metric" rotate={5} size="sm">
-            <span className="station__metric-inner">
-              <span className="station__metric-value">{station.metric.value}</span>
-              <span className="station__metric-label">{station.metric.label}</span>
-            </span>
-          </Sticker>
-        )}
-      </div>
+      {cut && (
+        <div className="station__art" ref={artRef}>
+          <MalaArt />
+        </div>
+      )}
 
       <div className="station__body" ref={bodyRef}>
         <div className="station__head" aria-live="polite" aria-atomic="true">

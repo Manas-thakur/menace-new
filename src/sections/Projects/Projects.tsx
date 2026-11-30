@@ -21,7 +21,7 @@ const freqToRot = (f: number) => ((f - FMIN) / (FMAX - FMIN)) * TURN;
 const needleX = (f: number) => scaleX(f) - scaleX(FMIN);
 const LAST = stations.length - 1;
 const pad = (n: number) => String(n).padStart(2, '0');
-const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'];
 const countWord = WORDS[stations.length] ?? String(stations.length);
 
 /* Deep cut: a hidden station at 108.0, the very end of the band (and the number
@@ -223,7 +223,7 @@ export function Projects({ index }: SectionProps) {
         .add(() => show(n), 0.12)
         .add(revealQuiet, 0.2)
         .fromTo(
-          [artRef.current, bodyRef.current],
+          [artRef.current, bodyRef.current].filter(Boolean),
           { clipPath: 'inset(0% 0% 100% 0%)' },
           { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'expoOut', stagger: 0.06, clearProps: 'clipPath' },
           0.24
@@ -233,7 +233,7 @@ export function Projects({ index }: SectionProps) {
       tl.to(staticRef.current, { opacity: 1, duration: 0.08, ease: 'none' }, 0)
         .add(() => show(n), 0.12)
         .fromTo(
-          [artRef.current, bodyRef.current],
+          [artRef.current, bodyRef.current].filter(Boolean),
           { clipPath: 'inset(0% 0% 100% 0%)' },
           { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'expoOut', stagger: 0.06, clearProps: 'clipPath' },
           0.26
@@ -243,7 +243,7 @@ export function Projects({ index }: SectionProps) {
     tuneTl.current = tl;
   });
 
-  /** Prev/next cycle the seven public stations only; from the hidden one they step back into the cycle. */
+  /** Prev/next cycle the public stations only; from the hidden one they step back into the cycle. */
   const step = (dir: 1 | -1) => {
     const i = currentRef.current;
     if (i === SECRET) return settle(dir > 0 ? 0 : LAST);
