@@ -267,6 +267,8 @@ type SpotifyNow = {
   playing?: boolean;
   progressMs?: number;
   playedAt?: string;
+  /** when Spotify said this, by the server's clock */
+  at?: number;
   track?: SpotifyTrack | null;
   /** the public playlist, artist or Liked Songs it's playing from */
   context?: { type: string; name: string; url: string | null } | null;
@@ -278,31 +280,50 @@ type SpotifyNow = {
   profile?: { name: string; url: string; image: string | null } | null;
 };
 
-/** what he's listening to, from /api/now-playing (a Vercel function; see api/now-playing.js), every 30 seconds while
- * the tab is in view. Null until Spotify has answered with a song (not set up yet, or local dev with no functions). */
+/** what he's listening to, from /api/now-playing (a Vercel function; see api/now-playing.js), while the tab is in
+ * view: every 10 seconds while a song plays and again the moment it should end, every 30 when nothing does, and at
+ * once when the tab comes back. Null until Spotify has answered with a song (not set up yet, or local dev with no
+ * functions). `at` is when the answer was true: the edge may hand over a copy a few seconds old, and says how old. */
 function useSpotify() {
   const [now, setNow] = useState<{ data: SpotifyNow; at: number } | null>(null);
   useEffect(() => {
     let stop = false;
     let timer = 0;
+    let busy = false;
+    let newest = 0; // when the answer showing was true, by the server's clock
+    let next = 30_000;
     const load = async () => {
-      if (!document.hidden) {
-        try {
-          const res = await fetch('/api/now-playing', { headers: { Accept: 'application/json' } });
-          if (res.headers.get('content-type')?.includes('application/json')) {
-            const data: SpotifyNow = await res.json();
-            if (!stop && data.track) setNow({ data, at: Date.now() });
+      window.clearTimeout(timer);
+      if (stop || document.hidden || busy) return;
+      busy = true;
+      try {
+        const res = await fetch('/api/now-playing', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+        if (res.headers.get('content-type')?.includes('application/json')) {
+          const data: SpotifyNow = await res.json();
+          const age = (Number(res.headers.get('age')) || 0) * 1000;
+          if (!stop && data.track && (data.at ?? 0) >= newest) {
+            newest = data.at ?? 0;
+            setNow({ data, at: Date.now() - age });
+            next = 30_000;
+            if (data.playing && data.track.durationMs) {
+              const left = data.track.durationMs - (data.progressMs ?? 0) - age;
+              next = left > 0 ? Math.min(10_000, left + 1500) : 3000;
+            }
           }
-        } catch {
-          /* offline, or no functions here: keep what's showing */
         }
+      } catch {
+        /* offline, or no functions here: keep what's showing */
       }
-      if (!stop) timer = window.setTimeout(load, 30_000);
+      busy = false;
+      if (!stop && !document.hidden) timer = window.setTimeout(load, next);
     };
+    const onVisibility = () => load();
+    document.addEventListener('visibilitychange', onVisibility);
     load();
     return () => {
       stop = true;
       window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
   return now;
@@ -423,7 +444,8 @@ export function NowPlaying() {
               </p>
             )}
             {live && track.durationMs > 0 && (
-              <p className="nowplaying__time">
+              /* a new song gets a new bar, so it doesn't sweep back from the old one's end */
+              <p className="nowplaying__time" key={track.url ?? track.title}>
                 <span>{clock(progress)}</span>
                 <span className="nowplaying__bar" aria-hidden="true">
                   <i style={{ scale: `${progress / track.durationMs} 1` }} />

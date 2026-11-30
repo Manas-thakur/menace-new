@@ -4,7 +4,7 @@
  * song playing right now (and the playlist, artist or Liked Songs it's playing from), his profile, and his last 20 plays: the
  * last one when nothing is playing, how often this song came up today, and the few songs before it. The keys live
  * only in Vercel's environment (SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN; see README →
- * Spotify) and never reach the page. The answer is cached at the edge for 30 seconds, so visitors don't each call
+ * Spotify) and never reach the page. The answer is cached at the edge for 4 seconds, so visitors don't each call
  * Spotify. Everything past the song itself is extra: if a call for it fails, the song still comes back.
  *
  * Responds { configured: false } until the keys are set, so the widget can keep its own content meanwhile. */
@@ -83,7 +83,10 @@ async function me(get) {
   }
 }
 
+/** the access token, kept for its hour (less a minute) while this function stays warm */
+let tokenCache = { token: null, until: 0 };
 async function accessToken(id, secret, refresh) {
+  if (tokenCache.token && Date.now() < tokenCache.until) return tokenCache.token;
   const res = await fetch(TOKEN_URL, {
     method: 'POST',
     headers: {
@@ -93,7 +96,9 @@ async function accessToken(id, secret, refresh) {
     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refresh }),
   });
   if (!res.ok) throw new Error(`token ${res.status}`);
-  return (await res.json()).access_token;
+  const { access_token: token, expires_in: life = 3600 } = await res.json();
+  tokenCache = { token, until: Date.now() + (life - 60) * 1000 };
+  return token;
 }
 
 export default async function handler(req, res) {
@@ -114,6 +119,13 @@ export default async function handler(req, res) {
       get('/me/player/recently-played?limit=20').catch(() => null),
       me(get),
     ]);
+    if (now.status === 401) {
+      tokenCache = { token: null, until: 0 }; // revoked or expired early: a fresh one next time
+      throw new Error('spotify 401');
+    }
+    // when Spotify said this: the page puts the song's position forward from here, and drops answers older than
+    // one it already has (cached copies at another edge)
+    const at = Date.now();
     const plays = recent?.ok ? ((await recent.json().catch(() => null))?.items ?? []).filter((p) => p?.track?.id) : [];
 
     let body = null;
@@ -135,6 +147,7 @@ export default async function handler(req, res) {
       }
     }
     if (!body) body = { configured: true, playing: false, track: null };
+    body.at = at;
     body.profile = profile;
 
     if (current) {
@@ -163,11 +176,13 @@ export default async function handler(req, res) {
       body.plays = today + 1;
     }
 
-    res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
+    // a few seconds at the edge, so a page polling while a song plays stays close to Spotify without every visitor
+    // calling it; the page reads the copy's Age to keep the position right
+    res.setHeader('Cache-Control', 'public, s-maxage=4, stale-while-revalidate=4');
     return res.status(200).end(JSON.stringify(body));
   } catch (err) {
     console.error('now-playing:', err instanceof Error ? err.message : err);
-    res.setHeader('Cache-Control', 'public, s-maxage=15');
+    res.setHeader('Cache-Control', 'public, s-maxage=5');
     return res.status(502).end(JSON.stringify({ configured: true, error: true }));
   }
 }
