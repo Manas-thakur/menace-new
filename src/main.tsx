@@ -8,8 +8,10 @@ import './components/primitives/Marquee.css';
 import './components/primitives/Print.css';
 import App from './App';
 import { ignoreStillPointers } from './lib/intent';
+import { startAnalytics } from './lib/analytics';
 
 ignoreStillPointers();
+startAnalytics();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
