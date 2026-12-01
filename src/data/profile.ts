@@ -90,7 +90,7 @@ export const stages: Stage[] = [
     city: 'San Francisco, CA',
     mode: 'Remote · Part-time',
     zone: 'PT',
-    points: [],
+    points: ['Built a bunch of internal tools and AI agents for the team, plus the pieces around them that kept them running.'],
     tags: [],
     logos: [{ src: '/logos/mercor.png', alt: 'Mercor' }],
   },
