@@ -199,13 +199,20 @@ export function Lightbox({ state, reduced, onIndex, onClosed }: LightboxProps) {
       {state && (
         <div className="lb__stage">
           <button type="button" className="lb__chrome lb__close" onClick={close}>
-            Close <span aria-hidden="true">×</span>
+            Close
+            <svg className="lb__icon lb__icon--close" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
           </button>
           <button type="button" className="lb__chrome lb__nav lb__nav--prev" aria-label="Previous photo" onClick={() => go(-1)}>
-            <span aria-hidden="true">←</span>
+            <svg className="lb__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M19 12H5M11 6l-6 6 6 6" />
+            </svg>
           </button>
           <button type="button" className="lb__chrome lb__nav lb__nav--next" aria-label="Next photo" onClick={() => go(1)}>
-            <span aria-hidden="true">→</span>
+            <svg className="lb__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </button>
 
           <figure className="lb__figure">

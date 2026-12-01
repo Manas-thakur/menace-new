@@ -170,28 +170,40 @@ export function Work({ index }: SectionProps) {
               </article>
             </div>
 
-            {/* everything about the job, under the record: where, every point, every tool */}
-            <div
-              key={`notes-${s.id}`}
-              className={`work__notes player--${tone}`}
-            >
-              <p className="work__where">
-                {s.city} · {s.mode}
-              </p>
-              {s.points.length > 0 && (
-                <ul className="work__points">
-                  {s.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              )}
-              {s.tags.length > 0 && (
-                <ul className="work__tags" aria-label="Tools">
-                  {s.tags.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-              )}
+            {/* everything about the job, under the record: where, every point, every tool. Every track's notes sit
+                in the same grid cell, only the picked one showing, so the panel is always as tall as the longest
+                and nothing on the page moves when another track is picked. */}
+            <div className={`work__notes player--${tone}`}>
+              {TRACKS.map((t, i) => {
+                const on = i === pick;
+                return (
+                  <div
+                    key={t.id}
+                    className={`work__entry player--${toneOf(i)}`}
+                    data-on={on || undefined}
+                    aria-hidden={!on || undefined}
+                    inert={!on}
+                  >
+                    <p className="work__where">
+                      {t.city} · {t.mode}
+                    </p>
+                    {t.points.length > 0 && (
+                      <ul className="work__points">
+                        {t.points.map((p) => (
+                          <li key={p}>{p}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {t.tags.length > 0 && (
+                      <ul className="work__tags" aria-label="Tools">
+                        {t.tags.map((tag) => (
+                          <li key={tag}>{tag}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 

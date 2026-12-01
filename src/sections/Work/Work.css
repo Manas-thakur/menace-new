@@ -559,7 +559,7 @@
 }
 .work__notes {
   display: grid;
-  gap: 0.55rem;
+  align-items: start;
   width: calc(var(--cover) * 1.56);
   max-width: 100%;
   padding: 0.9rem 1.05rem 1rem;
@@ -567,6 +567,16 @@
   border-radius: 16px;
   background: color-mix(in oklch, var(--color-night) 84%, transparent);
   color: var(--color-cream);
+}
+/* every track's notes share one cell: the panel keeps the longest one's height, only the picked one shows */
+.work__entry {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 0.55rem;
+  visibility: hidden;
+}
+.work__entry[data-on] {
+  visibility: visible;
 }
 .work__where {
   color: color-mix(in oklch, var(--color-cream) 62%, transparent);

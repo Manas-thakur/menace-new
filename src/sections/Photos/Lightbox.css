@@ -209,14 +209,27 @@
   font-size: var(--text-sm);
   letter-spacing: var(--tracking-caps);
 }
-.lb__close span {
-  font-size: 1.35em;
-  line-height: 0.6;
+/* line icons (close, prev, next), drawn on a 24 × 24 grid like the site's other icons */
+.lb__icon {
+  display: block;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lb__icon--close {
+  width: 1.05em;
+  height: 1.05em;
 }
 .lb__nav {
   bottom: 1.25rem;
   width: clamp(2.9rem, 3.4vw, 4.25rem);
   aspect-ratio: 1;
+  padding: 0;
   border-radius: 50%;
   font-size: var(--text-lg);
 }
